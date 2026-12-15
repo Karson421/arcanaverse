@@ -1,0 +1,12 @@
+**/node_modules/
+**/bin/
+**/obj/
+**/dist/
+**/build/
+**/coverage/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+**/TestResults/
+.DS_Store
