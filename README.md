@@ -27,3 +27,9 @@ For local development, sign in with `showcase@example.com` and `arcana-showcase-
 ## Configuration and scope
 
 Local environment files, dependencies, generated output and build artifacts are excluded. The API also references third-party hosted tarot images, whose availability and reuse terms must be confirmed before public release. This repository has no open-source license.
+
+## Firebase authentication setup
+
+Email registration and Google sign-in need a Firebase project owned or authorized for this showcase. Enable Email/Password and Google in Firebase Authentication, add the local hostname to its authorized domains, and copy the web app settings into `frontend/.env.local` using `frontend/.env.example`. Restart Vite after editing. Configure the backend with `Firebase__CredentialsPath` pointing to a local Firebase Admin service-account JSON file. Keep that file outside the repository and never commit it. Restart the API after configuration. The Firebase project and Admin credentials must refer to the same project.
+
+The showcase account is available only in development. The API uses an in-memory database in development, so application profile data resets on restart. Firebase user accounts are managed separately by Firebase.

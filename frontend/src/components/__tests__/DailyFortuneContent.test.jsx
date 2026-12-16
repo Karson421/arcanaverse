@@ -25,7 +25,7 @@ it('renders loading state correctly', () => {
   );
 
   // Check that loading message appears
-  expect(getByText('Loading themes...')).toBeInTheDocument();
+  expect(getByText('Loading your daily fortune...')).toBeInTheDocument();
 });
 
 /**

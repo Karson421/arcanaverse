@@ -25,14 +25,14 @@ const colorMap = {
 
 function DailyFortuneContent({ loading, error, dailyFortune, onClick }) {
   return (
-    <>
-      <p className="prompt-text">The future is calling.</p>
-      <p className="prompt-text">Click to start your fortune.</p>
+    <section className="daily-fortune" aria-labelledby="daily-fortune-title">
+      <h1 id="daily-fortune-title">Daily Fortune</h1>
 
-      {loading && <p>Loading themes...</p>}
       {error ? (
-        <p className="error text-red-500 font-medium ">{error}</p>
-      ) : dailyFortune ? (
+        <p role="alert" className="daily-fortune-status">
+          {error}
+        </p>
+      ) : dailyFortune && !loading ? (
         <div className="fortune-card">
           <div className="fortune-main">
             <div className="fortune-block">
@@ -62,13 +62,15 @@ function DailyFortuneContent({ loading, error, dailyFortune, onClick }) {
           </div>
         </div>
       ) : (
-        <p className="prompt-text">Loading your daily fortune...</p>
+        <p role="status" className="daily-fortune-status">
+          Loading your daily fortune...
+        </p>
       )}
 
-      <button className="prompt-button" onClick={onClick}>
+      <button className="daily-fortune-button" type="button" onClick={onClick}>
         Start Reading
       </button>
-    </>
+    </section>
   );
 }
 

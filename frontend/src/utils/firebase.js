@@ -1,8 +1,57 @@
-// Local showcase mode: authentication is deliberately disabled.
-const unavailable = async () => { throw new Error('Authentication is unavailable in the local showcase.'); };
-export const auth = null;
-export const signInWithGoogle = unavailable;
-export const sendPasswordReset = unavailable;
-export const registerWithEmailAndPassword = unavailable;
-export const logInWithEmailAndPassword = unavailable;
-export const logout = async () => {};
+import { initializeApp, getApps } from 'firebase/app';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
+  sendPasswordResetEmail,
+  signOut,
+} from 'firebase/auth';
+
+const config = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+};
+const configured = Object.values(config).every(Boolean);
+export const auth = configured
+  ? getAuth(getApps()[0] || initializeApp(config))
+  : null;
+function requireAuth() {
+  if (!auth)
+    throw new Error(
+      'Firebase authentication is not configured for this installation.',
+    );
+  return auth;
+}
+async function withToken(credential) {
+  return { accessToken: await credential.user.getIdToken() };
+}
+export async function signInWithGoogle() {
+  return withToken(
+    await signInWithPopup(requireAuth(), new GoogleAuthProvider()),
+  );
+}
+export async function logInWithEmailAndPassword(email, password) {
+  return withToken(
+    await signInWithEmailAndPassword(requireAuth(), email, password),
+  );
+}
+export async function registerWithEmailAndPassword(name, email, password) {
+  const credential = await createUserWithEmailAndPassword(
+    requireAuth(),
+    email,
+    password,
+  );
+  await updateProfile(credential.user, { displayName: name });
+  return withToken(credential);
+}
+export async function sendPasswordReset(email) {
+  return sendPasswordResetEmail(requireAuth(), email);
+}
+export async function logout() {
+  if (auth) await signOut(auth);
+}

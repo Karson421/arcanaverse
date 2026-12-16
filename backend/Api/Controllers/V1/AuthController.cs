@@ -16,26 +16,23 @@ namespace Api.Controllers.V1
     {
         private readonly IUserService _userService;
         private readonly IConfiguration _configuration;
-        private readonly IFirebaseAuthService _firebaseAuthService;
 
         public AuthController(
             IUserService userService,
-            IConfiguration configuration,
-            IFirebaseAuthService firebaseAuthService
+            IConfiguration configuration
         )
         {
             _userService = userService;
             _configuration = configuration;
-            _firebaseAuthService = firebaseAuthService;
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] FirebaseLoginRequest request)
+        public async Task<IActionResult> Login([FromBody] FirebaseLoginRequest request, [FromServices] IFirebaseAuthService firebaseAuthService)
         {
             try
             {
                 // Verify Firebase token
-                var firebaseUser = await _firebaseAuthService.VerifyTokenAsync(
+                var firebaseUser = await firebaseAuthService.VerifyTokenAsync(
                     request.FirebaseToken
                 );
 

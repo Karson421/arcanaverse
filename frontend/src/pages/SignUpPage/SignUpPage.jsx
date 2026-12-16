@@ -86,12 +86,6 @@ const SignUp = () => {
         password,
       );
 
-      // Creates a user in User DB (UsersController -> UserService)
-      await apiClient.post(API_CONFIG.ENDPOINTS.USER, {
-        email,
-        displayName: userName,
-      });
-
       if (!user) {
         throw new Error('Error: registering by email and password failed');
       }

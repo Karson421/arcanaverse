@@ -49,7 +49,11 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   async function handleSignIn(loginFunction, ...params) {
     try {
       setLoginLoading(true);
-      if (import.meta.env.DEV && loginFunction === logInWithEmailAndPassword) {
+      if (
+        import.meta.env.DEV &&
+        loginFunction === logInWithEmailAndPassword &&
+        params[0] === 'showcase@example.com'
+      ) {
         const response = await apiClient.post('/showcase/login', {
           email: params[0],
           password: params[1],
@@ -81,10 +85,11 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
       login(loginResponse.data.user);
     } catch (error) {
       console.error(error);
-      if (error.cause === 'sign_in_with_google') {
+      const errorCause = error.cause || params[params.length - 1]?.cause;
+      if (errorCause === 'sign_in_with_google') {
         setGoogleSignInError(error);
         setEmailSignInError();
-      } else if (error.cause === 'sign_in_with_email') {
+      } else if (errorCause === 'sign_in_with_email') {
         setEmailSignInError(error);
         setGoogleSignInError();
       }

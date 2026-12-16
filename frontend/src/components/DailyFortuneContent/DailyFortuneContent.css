@@ -1,117 +1,37 @@
+.floating-prompt-modal:has(.daily-fortune) {
+  width: min(600px, calc(100vw - 28px));
+  min-height: auto;
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  padding: 0;
+  border: 1px solid #aa8885;
+  border-radius: 24px;
+  background: #231c29;
+  box-shadow: 0 24px 100px #130d18a0;
+}
 
-.prompt-text {
-    font-size: 2rem;
-    font-weight: 500;
-    color: #ffae8b;
-    margin-bottom: 16px;
-  }
-  
-  .prompt-button {
-    background-color: #FFAE8B;
-    color: white;
-    border: none;
-    padding: 12px 28px;
-    border-radius: 30px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin: 40px auto;
-  }
-  
-  .prompt-button:hover {
-    background-color: #FF9E6B;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-  }
-  
-  .fortune-card {
-    margin-top: 32px;
-    border-radius: 20px;
-    padding: 24px 20px;
-    max-width: 420px;
-    width: 90%;
-    background: linear-gradient(
-      135deg,
-      #f4cae0,
-      #ffae8b,
-      #ffe1ad,
-      #ffe8b6,
-      #c7f3dd
-    );
-    background-size: 400% 400%;
-    animation: gradientShift 15s ease infinite;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  
-  @keyframes gradientShift {
-    0% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: 0% 50%;
-    }
-  }
-  
-  .fortune-main {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-    margin-bottom: 20px;
-  }
-  
-  .fortune-block {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 80px;
-  }
-  
-  .fortune-label {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #525252;
-    margin-bottom: 6px;
-  }
-  
-  .fortune-number {
-    font-size: 2rem;
-    font-weight: bold;
-    color: #333;
-    line-height: 1;
-  }
-  
-  .fortune-color-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  
-  .color-swatch {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 1px solid #999;
-  }
-  
-  .fortune-color-name {
-    font-size: 1.2rem;
-    font-weight: 500;
-    color: #333;
-  }
-  
-  .fortune-advice {
-    font-size: 1.05rem;
-    font-weight: 500;
-    color: #222;
-    padding-top: 12px;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-  }
+.daily-fortune {
+  padding: clamp(22px, 6vw, 48px);
+  text-align: left;
+  color: #f8ead9;
+  background: radial-gradient(ellipse at top right, #493147, transparent 68%);
+}
+
+.daily-fortune h1 {
+  margin: 0 0 24px;
+  font: 400 clamp(2.4rem, 8vw, 4rem)/1.05 Georgia, serif;
+  letter-spacing: -.05em;
+}
+
+.daily-fortune .fortune-main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.daily-fortune .fortune-block { min-width: 0; padding: 16px; border-radius: 12px; border: 1px solid #a886855e; background: #fff5e507; }
+.daily-fortune .fortune-label { color: #e3c6b7; font-size: .8rem; margin-bottom: 8px; }
+.daily-fortune .fortune-number, .daily-fortune .fortune-color-name { font: 400 clamp(1.25rem, 4vw, 2rem)/1.15 Georgia, serif; overflow-wrap: anywhere; }
+.daily-fortune .fortune-color-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.daily-fortune .color-swatch { width: 16px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #fff8; }
+.daily-fortune .fortune-advice { border-top: 1px solid #a886855e; margin-top: 24px; padding-top: 20px; }
+.daily-fortune .fortune-advice p { font: 400 clamp(1.2rem, 4vw, 1.55rem)/1.5 Georgia, serif; }
+.daily-fortune-status { padding: 16px; background: #fff5e50c; border-radius: 10px; }
+.daily-fortune-button { margin-top: 24px; padding: 11px 22px; border-radius: 100px; background: #eed4b9; color: #251c29; cursor: pointer; font-weight: 600; }
+.daily-fortune-button:focus-visible { outline: 2px solid #eed4b9; outline-offset: 4px; }
+@media (max-width: 360px) { .daily-fortune .fortune-main { grid-template-columns: 1fr; } }
