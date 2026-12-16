@@ -1,0 +1,9 @@
+.arc-account-fields { display: grid; width: 100%; max-width: 420px; gap: 14px; }
+.arc-demo-access { display: grid; gap: 6px; padding: 14px 16px; background: #eee5ef; border: 1px solid #dbccdf; border-radius: 12px; color: #3e2a49; text-align: left; }
+.arc-demo-access button { display: flex; justify-content: space-between; align-items: center; min-height: 30px; text-align: left; font-weight: 650; cursor: pointer; }
+.arc-demo-access small { overflow-wrap: anywhere; color: #594462; }
+.arc-account-error { color: #8c253e; text-align: left; }
+.arc-signup { width: min(540px, calc(100% - 32px)); margin: 32px auto; }
+.arc-signup-panel { padding: clamp(18px, 5vw, 36px); border: 1px solid #dfcfdf; border-radius: 24px; background: #fcf8fc; box-shadow: 0 24px 65px #2d173727; }
+.arc-signup h1, .floating-prompt-modal:has(.arc-account-fields) h1 { color: #38243f; background: none; font: 400 clamp(2.25rem, 6vw, 3.5rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+.floating-prompt-modal:has(.arc-account-fields) { min-height: 0; max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid #dfcfdf; border-radius: 24px; background: #fcf8fc; }

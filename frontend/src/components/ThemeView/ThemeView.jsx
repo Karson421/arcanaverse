@@ -143,7 +143,8 @@ function ThemeView() {
             pagination={{ clickable: true }}
             slidesPerView={1}
             spaceBetween={10}
-            loop={true}
+            loop={themes.length > 5}
+            watchOverflow
             initialSlide={0}
             className="py-4"
             breakpoints={{

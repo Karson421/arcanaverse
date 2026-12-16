@@ -53,7 +53,11 @@ apiClient.interceptors.response.use(
       );
 
       // Handle 401 Unauthorized errors globally
-      if (error.response.status === 401) {
+      const isSignInRequest = [
+        API_CONFIG.ENDPOINTS.LOGIN,
+        '/showcase/login',
+      ].includes(error.config?.url);
+      if (error.response.status === 401 && !isSignInRequest) {
         console.log('Session expired or unauthorized. Logging out user.');
 
         // Execute logout if handler is available

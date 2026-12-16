@@ -9,6 +9,7 @@ import { API_CONFIG } from '$/constants/config';
 
 // Mock firebase utils
 vi.mock('$/utils/firebase.js', () => ({
+  auth: {},
   logInWithEmailAndPassword: vi.fn(),
   signInWithGoogle: vi.fn(),
 }));

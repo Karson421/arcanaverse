@@ -12,6 +12,7 @@ import { TextField, Button } from 'gestalt';
 import PropTypes from 'prop-types';
 
 import {
+  auth,
   logInWithEmailAndPassword,
   signInWithGoogle,
 } from '$/utils/firebase.js';
@@ -23,6 +24,7 @@ import FormContainer from '../../components/FormContainer';
 import FormTitle from '../../components/FormTitle';
 import { validateEmail } from '$/utils';
 import apiClient from '$/utils/apiClient';
+import './AccountForms.css';
 
 const Login = ({ loginLoading = false, setLoginLoading }) => {
   const { login } = useContext(AppContext);
@@ -47,6 +49,8 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   }
 
   async function handleSignIn(loginFunction, ...params) {
+    setEmailSignInError(null);
+    setGoogleSignInError(null);
     try {
       setLoginLoading(true);
       if (
@@ -87,10 +91,27 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
       console.error(error);
       const errorCause = error.cause || params[params.length - 1]?.cause;
       if (errorCause === 'sign_in_with_google') {
-        setGoogleSignInError(error);
+        const messages = {
+          'auth/popup-blocked': 'Allow pop-ups for ArcanaVerse and try again.',
+          'auth/popup-closed-by-user':
+            'The Google sign-in window was closed. You can try again.',
+          'auth/account-exists-with-different-credential':
+            'An account already exists for this email. Sign in with your original method.',
+        };
+        setGoogleSignInError({
+          message:
+            messages[error.code] ||
+            'Google sign-in could not complete. Please try again.',
+        });
         setEmailSignInError();
       } else if (errorCause === 'sign_in_with_email') {
-        setEmailSignInError(error);
+        setEmailSignInError({
+          message:
+            error.response?.status === 401 ||
+            error.code === 'auth/invalid-credential'
+              ? 'Check your email and password and try again.'
+              : error.message,
+        });
         setGoogleSignInError();
       }
       // In a normal flow if there is no error, the loading state won't be set to false.
@@ -102,20 +123,41 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   return (
     <FormContainer withBackground={false}>
       <FormTitle title="Login" subtitle="Please enter your credentials" />
-      <div className="flex flex-col gap-4 sm:min-w-[500px] w-full">
+      <div className="arc-account-fields">
         {import.meta.env.DEV && (
-          <p>
-            Local demo — email: showcase@example.com · password:
-            arcana-showcase-demo
-          </p>
+          <div className="arc-demo-access">
+            <button
+              type="button"
+              onClick={() =>
+                handleSignIn(
+                  logInWithEmailAndPassword,
+                  'showcase@example.com',
+                  'arcana-showcase-demo',
+                  { cause: 'sign_in_with_email' },
+                )
+              }
+            >
+              Use the demo account <span aria-hidden="true">↗</span>
+            </button>
+            <small>showcase@example.com · arcana-showcase-demo</small>
+          </div>
         )}
         {Email()}
         {Password()}
         {ErrorMessage(emailSignInError)}
         {SignInButton()}
-        <AuthDivider />
-        {ErrorMessage(googleSignInError)}
-        {SignInWithGoogleButton()}
+        {auth && (
+          <>
+            <AuthDivider />
+            {ErrorMessage(googleSignInError)}
+            {SignInWithGoogleButton()}
+          </>
+        )}
+        {!auth && (
+          <div className="arc-account-divider" aria-hidden="true">
+            <span>New to ArcanaVerse?</span>
+          </div>
+        )}
         {IDontHaveAnAccountButton()}
       </div>
     </FormContainer>
@@ -183,7 +225,9 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
     return (
       error &&
       error.message && (
-        <div className="text-red-500 text-center">{error.message}</div>
+        <div className="arc-account-error" role="alert">
+          {error.message}
+        </div>
       )
     );
   }

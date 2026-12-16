@@ -17,7 +17,7 @@ import { useEffect, useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TextField, Button } from 'gestalt';
 
-import { registerWithEmailAndPassword } from '$/utils/firebase.js';
+import { auth, registerWithEmailAndPassword } from '$/utils/firebase.js';
 
 import Loading from '$/components/LoadingAnimation';
 import FormContainer from '../../components/FormContainer';
@@ -27,6 +27,7 @@ import { API_CONFIG } from '$/constants/config';
 import apiClient from '$/utils/apiClient';
 import { validateEmail } from '$/utils';
 import { SEO_TITLE } from '$/constants/seo';
+import '../../components/LoginForm/AccountForms.css';
 
 const SignUp = () => {
   const { isLoggedIn, login } = useContext(AppContext);
@@ -98,9 +99,6 @@ const SignUp = () => {
         throw new Error('Error: No user data returned from the server');
       }
 
-      // display the success message and redirect to the login page
-      alert('User created successfully! Automatically logging in...');
-
       login(loginResponse.data.user);
     } catch (error) {
       setError(error);
@@ -110,6 +108,7 @@ const SignUp = () => {
   }
 
   const isDisabled =
+    !auth ||
     !username.trim() ||
     !email.trim() ||
     !password ||
@@ -122,17 +121,28 @@ const SignUp = () => {
     );
 
   return (
-    <div className="bg-gradient-to-br from-yellow-100 via-pink-100 to-green-100 rounded-2xl border-2 border-white py-12 px-6 lg:px-8 font-sans">
+    <div className="arc-signup">
       <div className="w-full max-w-screen-xl mx-auto">
-        <div className="bg-white bg-opacity-90 backdrop-blur-md rounded-2xl shadow-xl p-10 lg:p-16 w-full">
+        <div className="arc-signup-panel">
           <title>{SEO_TITLE.SIGN_UP}</title>
-          <FormContainer>
+          <FormContainer withBackground={false}>
             <FormTitle title="Sign up" subtitle="Sign up to ArcanaVerse" />
-            <div className="flex flex-col gap-4 min-w-[500px]">
+            <div className="arc-account-fields">
               {Username()}
               {Email()}
               {Password()}
               {ConfirmPassword()}
+              {!auth && (
+                <p className="arc-account-error">
+                  Registration is unavailable in this installation. You can
+                  still use the demo account on the login page.
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="arc-account-error">
+                  {error.message}
+                </p>
+              )}
               {SignUpButton()}
               {IHaveAnAccountButton()}
             </div>

@@ -165,16 +165,14 @@ function UserInputPage() {
           </>
         )}
       </FloatingPrompt>
-      <div className="w-165">
+      <div className="arc-home-question">
         <UserQuestionInput />
       </div>
       <Box marginBottom={2} />
       <h2 className="divider-text">- or -</h2>
       <Box marginBottom={2} />
-      <h2 className="theme-instruction-text">
-        Select a theme to let fate speak first.
-      </h2>
-      <div className="w-250">
+      <h2 className="theme-instruction-text">Explore readings by theme</h2>
+      <div className="arc-home-themes">
         <ThemeView />
       </div>
       <div
