@@ -49,6 +49,15 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   async function handleSignIn(loginFunction, ...params) {
     try {
       setLoginLoading(true);
+      if (import.meta.env.DEV && loginFunction === logInWithEmailAndPassword) {
+        const response = await apiClient.post('/showcase/login', {
+          email: params[0],
+          password: params[1],
+        });
+        login(response.data.user);
+        setLoginLoading(false);
+        return;
+      }
       const user = await loginFunction(...params);
       const { cause } = params[params.length - 1];
       if (!user || !user.accessToken) {
@@ -89,6 +98,12 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
     <FormContainer withBackground={false}>
       <FormTitle title="Login" subtitle="Please enter your credentials" />
       <div className="flex flex-col gap-4 sm:min-w-[500px] w-full">
+        {import.meta.env.DEV && (
+          <p>
+            Local demo — email: showcase@example.com · password:
+            arcana-showcase-demo
+          </p>
+        )}
         {Email()}
         {Password()}
         {ErrorMessage(emailSignInError)}

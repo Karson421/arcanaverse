@@ -16,13 +16,13 @@ React, Vite, ASP.NET Core and an in-memory development database.
 
 ## Run locally
 
-Install Node.js and the .NET SDK required by the project.
+Install Node.js and the .NET 9 SDK, then open two terminals in this repository.
 
-1. From `backend/Api/`, run `ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5000 dotnet run`.
-2. In `frontend/`, run `npm install` and `npm run dev -- --host 127.0.0.1 --port 5174`.
-3. Open `http://127.0.0.1:5174/home`.
+1. In `backend/Api/`, run `dotnet run`. The development launch profile uses `http://127.0.0.1:5001`, because macOS commonly reserves port 5000.
+2. In `frontend/`, run `npm install` the first time, then `npm run dev`.
+3. Open the **Local** address printed by Vite and visit `/home`. Vite normally uses port 5173 and selects another available port if it is occupied. The development server forwards API requests automatically.
 
-The local development API seeds eight themes in memory. The frontend authentication module is a disabled local showcase stub. Actions that need authentication or an external AI service are not represented as working. The frontend build, theme view and local themes endpoint were verified.
+For local development, sign in with `showcase@example.com` and `arcana-showcase-demo`. The account is a development-only demonstration, not a production credential. The development database is in memory and resets when the backend restarts. Firebase login and AI readings require their own external service configuration and are not included in the local demonstration.
 
 ## Configuration and scope
 
