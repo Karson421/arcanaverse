@@ -81,7 +81,10 @@ function UserInputPage() {
         setUserProfile(response.data);
 
         // If the user is logged in, but the information is missing, showing a form
-        if (missingProfileInfo(response.data)) {
+        const isDemo =
+          import.meta.env.DEV &&
+          response.data?.email === 'showcase@example.com';
+        if (!isDemo && missingProfileInfo(response.data)) {
           navigate('/user-info-input');
           setIsModalOpen(true);
           return;
