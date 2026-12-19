@@ -242,8 +242,8 @@ const ResultsDisplay = ({
       <SelectedCardsDisplay cards={userChosenCards} />
 
       {isLoading && (
-        <div className="loading-wrapper">
-          <LoadingAnimation />
+        <div className="reading-progress" role="status">
+          <LoadingAnimation text="Interpreting your three cards…" />
         </div>
       )}
 
@@ -308,7 +308,6 @@ ResultsDisplay.propTypes = {
 const FortunePage = () => {
   const navigate = useNavigate();
   const [showResults, setShowResults] = useState(false);
-  const [readingResult, setReadingResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const lastRequestRef = useRef(null);
@@ -320,10 +319,9 @@ const FortunePage = () => {
     userPrompt,
     clearReadingResult,
     clearQuestionAndTheme,
-    readingResult: contextReadingResult,
     userChosenCards,
     streamingText,
-    isLoading: isStreamLoading,
+    streamLoading: isStreamLoading,
     streamError,
     startFortuneStream,
     cleanupStream,
@@ -401,13 +399,7 @@ const FortunePage = () => {
       };
       lastRequestRef.current = requestBody;
 
-      // Add a small delay to ensure state updates complete before starting stream
-      // This helps prevent the "Component unmounted" issue during navigation
-      setTimeout(() => {
-        // Only start stream if component is still mounted
-        console.log('Component is mounted, starting stream');
-        startFortuneStream(requestBody);
-      }, 150);
+      startFortuneStream(requestBody);
     } catch (error) {
       // Handle error directly instead of using a hook
       console.error('Error fetching reading result:', error);
@@ -451,7 +443,7 @@ const FortunePage = () => {
 
     // Reset component state
     resetSelection();
-    setReadingResult(null);
+    setIsSubmitting(false);
     setShowResults(false);
     setErrorMessage(null);
 
@@ -490,9 +482,7 @@ const FortunePage = () => {
   if (showResults) {
     return (
       <ResultsDisplay
-        readingResult={
-          streamingText || contextReadingResult || readingResult || ''
-        }
+        readingResult={streamingText}
         userChosenCards={userChosenCards}
         onNewReading={handleNewReading}
         onRetry={handleRetryReading}

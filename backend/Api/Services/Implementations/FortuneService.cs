@@ -148,6 +148,8 @@ Content
 
             // Stream the response chunks - this part contains the yield statements
             // but no surrounding try-catch blocks
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            bool first = true;
             await foreach (
                 var chunk in _openAIClient.GenerateTextStreamAsync(prompt, cancellationToken)
             )
@@ -157,11 +159,16 @@ Content
                     yield break;
                 }
 
+                if (first && !string.IsNullOrWhiteSpace(chunk))
+                {
+                    Console.WriteLine($"Reading first text after {timer.ElapsedMilliseconds} ms");
+                    first = false;
+                }
                 yield return chunk;
             }
 
             // We've successfully streamed the entire fortune
-            Console.WriteLine("Fortune stream completed");
+            Console.WriteLine($"Fortune stream completed after {timer.ElapsedMilliseconds} ms");
         }
 
         // Helper method to prepare the prompt and handle exceptions
@@ -210,33 +217,17 @@ Content
 
                 var cardNames = string.Join(", ", cards.Select(c => c.Name));
 
-                string promptFormat =
-                    @"Return the fortune reading in the following markdown structure:
-
-'# CardName
-
-**Interpretation:** (Write in a poetic and mystical tone, but ensure the message is clear, grounded, and personal. Each interpretation should contain two parts:  
-1. A symbolic, intuitive insight tied to the user's theme.  
-2. A direct yet gentle piece of guidance or reflection — something the user can *feel*, *do*, or *realize* in daily life.  
-Address the user by name and include references to their gender, age, birthplace, and current residence to deepen intimacy. Avoid vague phrases or abstract generalizations — speak vividly and give emotionally resonant but specific advice.)
-
----
-';
-
-Repeat this for each of the three cards, using the markdown divider between them.
-
-Then, provide a final reflection in this format:
-
-# Summary
-
-(Weave the meanings of the three cards into a cohesive message. End with a grounded spiritual takeaway and a practical suggestion or mantra the user can carry forward today. Let the user feel seen and gently guided.)
-
----";
-
-                string prompt =
-                    request.Question != string.Empty
-                        ? $"You are a gifted tarot oracle with a mystical reputation for delivering specific, personal, and accurate guidance. Your readings are known for translating deep symbolism into real-world clarity. {userDetail}. Based on the question: '{request.Question}', and using these cards: {cardNames}, provide a tarot reading that is emotionally rich, intuitively deep, and practically helpful. Use the structure below: {promptFormat}"
-                        : $"You are a gifted tarot oracle with a mystical reputation for delivering specific, personal, and accurate guidance. Your readings are known for translating deep symbolism into real-world clarity. {userDetail}. For the theme of '{chosenTheme}', and using these cards: {cardNames}, provide a tarot reading that is emotionally rich, intuitively deep, and practically helpful. Use the structure below: {promptFormat}";
+                var focus = string.IsNullOrWhiteSpace(request.Question)
+                    ? $"Theme: {chosenTheme}" : $"Question: {request.Question}";
+                string prompt = $@"Give a warm, poetic but practical tarot reading in the user's language.
+{userDetail}
+{focus}
+Cards in order: {cardNames}
+Start directly with the first card. For each card write a Markdown # heading with its name,
+then **Interpretation:** and two concise sentences connecting one symbol to the question
+and one concrete action. Personalize using relevant details only. Separate cards with ---.
+End with # Summary and two sentences linking all three cards to a next step today.
+Aim for 140–190 words total, or the equivalent in the user's language.";
 
                 Console.WriteLine("Requesting a streamed reading.");
                 return prompt;

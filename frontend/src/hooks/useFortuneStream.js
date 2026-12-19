@@ -47,8 +47,8 @@ export function useFortuneStream({ onSaveResult }) {
   // Function to start a fortune stream
   const startFortuneStream = useCallback(
     (requestBody, onComplete) => {
-      // Clean up any existing streams
-      cleanupStream();
+      // A second tap must not cancel a paid request and start another.
+      if (abortControllerRef.current) return;
 
       console.log('Starting fortune stream');
       setIsStreaming(true);
@@ -74,13 +74,11 @@ export function useFortuneStream({ onSaveResult }) {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'text/event-stream',
-          Connection: 'keep-alive',
           'Cache-Control': 'no-cache',
         },
         body: JSON.stringify(requestBody),
         credentials: 'include',
         signal: abortController.signal,
-        keepalive: true,
       })
         .then((response) => {
           if (!response.ok) {
@@ -110,7 +108,12 @@ export function useFortuneStream({ onSaveResult }) {
                 // send raw multiline Markdown, including unprefixed lines.
                 buffer += decoder.decode(value, { stream: !done });
                 buffer = buffer.replace(/\r\n/g, '\n');
-                const separator = done ? /\n\n+(?=data:|$)/ : /\n\n+(?=data:)/;
+                // JSON frames can be displayed immediately. Legacy Markdown
+                // requires looking ahead to distinguish embedded blank lines.
+                const separator =
+                  done || buffer.startsWith('data: {')
+                    ? /\n\n+(?=data:|$)/
+                    : /\n\n+(?=data:)/;
                 let match;
                 while ((match = separator.exec(buffer))) {
                   const frame = buffer.slice(0, match.index);
@@ -140,7 +143,7 @@ export function useFortuneStream({ onSaveResult }) {
                   }
                   collected += text;
                 }
-                if (collected && !receivedFirstData) {
+                if (collected.trim() && !receivedFirstData) {
                   setStreamLoading(false);
                   receivedFirstData = true;
                 }
@@ -185,6 +188,7 @@ export function useFortuneStream({ onSaveResult }) {
           setStreamError('No answer received. Please try again.');
           return;
         }
+        abortControllerRef.current = null;
         const finalText = collected;
         setIsStreaming(false);
         setStreamLoading(false);

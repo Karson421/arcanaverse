@@ -32,3 +32,41 @@ it.each([
     expect(result.current.streamingText).toBe(expected);
   },
 );
+
+it('keeps one pending reading and shows its first frame before EOF', async () => {
+  let send;
+  const read = () =>
+    new Promise((resolve) => {
+      send = resolve;
+    });
+  const fetchMock = vi.fn(async () => ({
+    ok: true,
+    body: { getReader: () => ({ read }) },
+  }));
+  vi.stubGlobal('fetch', fetchMock);
+  const save = vi.fn();
+  const { result } = renderHook(() => useFortuneStream({ onSaveResult: save }));
+  await act(async () => {
+    result.current.startFortuneStream({});
+    result.current.startFortuneStream({});
+  });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(result.current.streamLoading).toBe(true);
+  expect(result.current.streamError).toBeNull();
+  await act(async () =>
+    send({
+      value: new TextEncoder().encode('data: {"content":"# Moon"}\n\n'),
+      done: false,
+    }),
+  );
+  expect(result.current.streamingText).toBe('# Moon');
+  expect(result.current.streamLoading).toBe(false);
+  expect(result.current.isStreaming).toBe(true);
+  await act(async () => send({ done: true }));
+  expect(save).toHaveBeenCalledWith('# Moon');
+  await act(async () => result.current.startFortuneStream({}));
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  await act(async () => send({ done: true }));
+  expect(result.current.streamError).toMatch(/No answer/);
+  expect(result.current.streamLoading).toBe(false);
+});

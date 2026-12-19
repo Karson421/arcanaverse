@@ -600,3 +600,22 @@
   .markdown-content p { font-size: 0.98rem; line-height: 1.65; }
   .markdown-content ul, .markdown-content ol { margin-left: 1.15rem; }
 }
+
+.reading-progress .loading-wrapper {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 1.5rem auto;
+  padding: 0;
+}
+
+.reading-progress .spinner {
+  border-color: #d6bfdf;
+  border-top-color: #4c337b;
+}
+
+.reading-progress .loading-text {
+  color: #432b65;
+  font-size: 1.2rem;
+  margin-top: 1rem;
+}
