@@ -1,12 +1,12 @@
 # ArcanaVerse
 
-[Live demo](https://arcanaverse-20-89-97-249.sslip.io/) · [Case study](https://karson421.github.io/karson-portfolio/work/arcanaverse/) · [Portfolio](https://karson421.github.io/karson-portfolio/)
+[Live demo](https://arcanaverse-20-89-97-249.sslip.io/) · [Case study](https://karson421.github.io/portfolio/work/arcanaverse/) · [Portfolio](https://karson421.github.io/portfolio/)
 
 Ask a question, draw cards and watch a personalised reading stream in using your question, profile and selected cards.
 
 **React · Vite · ASP.NET Core 10 · SQLite**
 
-[![ArcanaVerse interface](https://karson421.github.io/karson-portfolio/assets/arcana.jpg)](https://arcanaverse-20-89-97-249.sslip.io/)
+[![ArcanaVerse interface](https://karson421.github.io/portfolio/assets/arcana.jpg)](https://arcanaverse-20-89-97-249.sslip.io/)
 
 ## Try it
 
