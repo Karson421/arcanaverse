@@ -66,7 +66,7 @@ export function useFortuneStream({ onSaveResult }) {
         cleanupStream();
         setStreamError('Your reading timed out. Please try again.');
       };
-      timeoutRef.current = setTimeout(timeout, 60000);
+      timeoutRef.current = setTimeout(timeout, 120000);
 
       // Start the actual stream
       fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.FORTUNES_STREAM}`, {
@@ -103,7 +103,7 @@ export function useFortuneStream({ onSaveResult }) {
                 // Reset timeout on new data
                 if (timeoutRef.current) {
                   clearTimeout(timeoutRef.current);
-                  timeoutRef.current = setTimeout(timeout, 60000);
+                  timeoutRef.current = setTimeout(timeout, 120000);
                 }
 
                 // Keep incomplete frames across network reads. Older API versions
