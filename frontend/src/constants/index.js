@@ -9,7 +9,7 @@ export const ROUTES = {
 
 // API Endpoints Constants Example
 export const API = {
-  BASE_URL: 'http://127.0.0.1:59999',
+  BASE_URL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   ENDPOINTS: {
     AUTH: '/auth',
     USERS: '/users',

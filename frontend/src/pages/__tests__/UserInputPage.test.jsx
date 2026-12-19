@@ -122,9 +122,7 @@ describe('UserInputPage component', () => {
 
   it('renders basic UI elements correctly', async () => {
     // Mock API responses
-    axiosMock
-      .onGet('http://localhost:5000/api/v1/DailyFortunes/me')
-      .reply(200, mockDailyFortune);
+    axiosMock.onGet('/api/v1/DailyFortunes/me').reply(200, mockDailyFortune);
 
     setup();
 
@@ -136,15 +134,13 @@ describe('UserInputPage component', () => {
     // Check theme selection headers
     expect(screen.getByText('- or -')).toBeInTheDocument();
     expect(
-      screen.getByText('Select a theme to let fate speak first.'),
+      screen.getByRole('heading', { name: 'Explore readings by theme' }),
     ).toBeInTheDocument();
   });
 
   it('shows LoginForm when user is not logged in', async () => {
     // Mock API responses
-    axiosMock
-      .onGet('http://localhost:5000/api/v1/DailyFortunes/me')
-      .reply(200, mockDailyFortune);
+    axiosMock.onGet('/api/v1/DailyFortunes/me').reply(200, mockDailyFortune);
 
     setup({ isLoggedIn: false, profileFetched: false });
 
@@ -160,13 +156,9 @@ describe('UserInputPage component', () => {
 
   it('shows DailyFortuneContent when user is logged in and profile is fetched', async () => {
     // Mock API responses
-    axiosMock
-      .onGet('http://localhost:5000/api/v1/Users/me')
-      .reply(200, mockUserProfile);
+    axiosMock.onGet('/api/v1/Users/me').reply(200, mockUserProfile);
 
-    axiosMock
-      .onGet('http://localhost:5000/api/v1/DailyFortunes/me')
-      .reply(200, mockDailyFortune);
+    axiosMock.onGet('/api/v1/DailyFortunes/me').reply(200, mockDailyFortune);
 
     setup({ isLoggedIn: true, profileFetched: true });
 
@@ -178,7 +170,7 @@ describe('UserInputPage component', () => {
 
   it('handles error state when daily fortune fetch fails', async () => {
     // Mock API error
-    axiosMock.onGet('http://localhost:5000/api/v1/DailyFortunes/me').reply(500);
+    axiosMock.onGet('/api/v1/DailyFortunes/me').reply(500);
 
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -197,9 +189,7 @@ describe('UserInputPage component', () => {
 
   it('passes correct visibility state to FloatingPrompt', async () => {
     // Mock API responses
-    axiosMock
-      .onGet('http://localhost:5000/api/v1/DailyFortunes/me')
-      .reply(200, mockDailyFortune);
+    axiosMock.onGet('/api/v1/DailyFortunes/me').reply(200, mockDailyFortune);
 
     // Test with modal open
     setup({ isModalOpen: true });
@@ -217,9 +207,7 @@ describe('UserInputPage component', () => {
 
   it('sets noMotionFlag correctly based on login state', async () => {
     // Mock API responses
-    axiosMock
-      .onGet('http://localhost:5000/api/v1/DailyFortunes/me')
-      .reply(200, mockDailyFortune);
+    axiosMock.onGet('/api/v1/DailyFortunes/me').reply(200, mockDailyFortune);
 
     // When logged in
     setup({ isLoggedIn: true });
@@ -238,9 +226,7 @@ describe('UserInputPage component', () => {
   describe('Cleanup behavior', () => {
     it('cleans up API calls on unmount', async () => {
       // Mock API responses
-      axiosMock
-        .onGet('http://localhost:5000/api/v1/DailyFortunes/me')
-        .reply(200, mockDailyFortune);
+      axiosMock.onGet('/api/v1/DailyFortunes/me').reply(200, mockDailyFortune);
 
       const { unmount } = setup();
 

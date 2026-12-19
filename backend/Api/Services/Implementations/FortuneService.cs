@@ -111,7 +111,7 @@ Content
                             ? $"You are a tarot oracle with a supernatural reputation — your clients pay millions because your readings are always on point, intuitive, and uncannily accurate. {userDetail}. Based on the question: '{request.Question}' and using these cards: {cardNames}, create a deeply insightful, mystical, and encouraging tarot reading. {promptFormat}"
                             : $"You are a tarot oracle with a supernatural reputation — your clients pay millions because your readings are always on point, intuitive, and uncannily accurate. {userDetail}. For the theme of '{chosenTheme}' and using these cards: {cardNames}, create a deeply insightful, mystical, and encouraging tarot reading. {promptFormat}";
 
-                    Console.WriteLine($"Sending prompt to OpenAI: {prompt}");
+                    Console.WriteLine("Requesting a reading.");
                     var fortuneResult = await _openAIClient.GenerateTextAsync(prompt);
                     Console.WriteLine($"Fortune result received from OpenAI");
 
@@ -128,14 +128,12 @@ Content
                 catch (Exception ex)
                 {
                     Console.WriteLine($"Error in fortune generation: {ex.Message}");
-                    Console.WriteLine($"Stack Trace: {ex.StackTrace}");
                     throw;
                 }
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in GenerateFortuneAsync: {ex.Message}");
-                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
                 throw;
             }
         }
@@ -179,7 +177,6 @@ Content
 
                 UserDto? user = null;
                 string userDetail = "";
-                Console.WriteLine($"Fetching user details for email: {request.UserEmail}");
 
                 if (!string.IsNullOrEmpty(request.UserEmail))
                 {
@@ -192,7 +189,6 @@ Content
 
                         userDetail =
                             $"The reading is for {user.DisplayName}, born on {birthDate}, born in {user.BornCountry}, currently living in {user.ResidenceCountry} and who's gender is {user.Gender}";
-                        Console.WriteLine($"User details fetched: {userDetail}");
                     }
                 }
 
@@ -242,13 +238,12 @@ Then, provide a final reflection in this format:
                         ? $"You are a gifted tarot oracle with a mystical reputation for delivering specific, personal, and accurate guidance. Your readings are known for translating deep symbolism into real-world clarity. {userDetail}. Based on the question: '{request.Question}', and using these cards: {cardNames}, provide a tarot reading that is emotionally rich, intuitively deep, and practically helpful. Use the structure below: {promptFormat}"
                         : $"You are a gifted tarot oracle with a mystical reputation for delivering specific, personal, and accurate guidance. Your readings are known for translating deep symbolism into real-world clarity. {userDetail}. For the theme of '{chosenTheme}', and using these cards: {cardNames}, provide a tarot reading that is emotionally rich, intuitively deep, and practically helpful. Use the structure below: {promptFormat}";
 
-                Console.WriteLine($"Sending streaming prompt to OpenAI: {prompt}");
+                Console.WriteLine("Requesting a streamed reading.");
                 return prompt;
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error preparing prompt: {ex.Message}");
-                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
                 throw; // Rethrow to be handled by the controller
             }
         }

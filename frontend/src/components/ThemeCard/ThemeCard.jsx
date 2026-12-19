@@ -37,6 +37,16 @@ function ThemeCard({ theme, onHover, disabled = false }) {
 
   return (
     <div
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
+      onFocus={handleMouseEnter}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
       className="cursor-pointer w-full flex justify-center py-12"

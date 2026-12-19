@@ -11,10 +11,6 @@ import useCardSelection from '../../hooks/useCardSelection';
 import useFetchTarotCards from '../../hooks/useFetchTarotCards';
 import { markdownToHtml, createMarkup } from '../../utils/markdownUtils';
 
-// Constants
-const DEFAULT_READING_TEXT =
-  'Based on your selected cards, you are at a point of new beginnings with great potential ahead. Trust your intuition and use your resources wisely to manifest your desires.';
-
 /**
  * Displays reading interpretation with markdown formatting
  */
@@ -278,7 +274,6 @@ const FortunePage = () => {
   // AppContext provides user theme, prompt, and methods to save/clear reading results
   const {
     saveUserChosenCards,
-    saveReadingResult,
     userChosenTheme,
     userPrompt,
     clearReadingResult,
@@ -339,34 +334,8 @@ const FortunePage = () => {
 
     console.log('Read button clicked - processing reading request');
 
-    // Handle case when no cards are selected (fallback to defaults)
     if (!selectedCardsID?.length) {
-      // Call the function directly instead of inside a hook
-      const defaultCards = [
-        {
-          id: 1,
-          name: 'The Fool',
-          description: 'New beginnings, innocence, spontaneity',
-          imageSource: '/defaultFrontCard.png',
-        },
-        {
-          id: 2,
-          name: 'The Magician',
-          description: 'Manifestation, resourcefulness, power',
-          imageSource: '/defaultFrontCard.png',
-        },
-        {
-          id: 3,
-          name: 'The High Priestess',
-          description: 'Intuition, sacred knowledge, divine feminine',
-          imageSource: '/defaultFrontCard.png',
-        },
-      ];
-
-      setReadingResult(DEFAULT_READING_TEXT);
-      saveUserChosenCards(defaultCards);
-      saveReadingResult(DEFAULT_READING_TEXT);
-      setShowResults(true);
+      setErrorMessage('Choose at least one card to begin.');
       setIsSubmitting(false);
       return;
     }
@@ -404,16 +373,7 @@ const FortunePage = () => {
       const errorMsg = generateErrorMessage(error);
       setErrorMessage(errorMsg);
 
-      // Use fallback with direct function calls instead of a hook
-      setReadingResult(DEFAULT_READING_TEXT);
-
-      // Save fallback data to context
-      const selectedCardDetails = getSelectedCardDetails(selectedCardsID);
-      saveUserChosenCards(selectedCardDetails);
-      saveReadingResult(DEFAULT_READING_TEXT);
-
-      // Switch to results view even with the error
-      setShowResults(true);
+      setShowResults(false);
     }
   }, [
     isSubmitting,
@@ -422,7 +382,6 @@ const FortunePage = () => {
     userChosenTheme,
     getSelectedCardDetails,
     saveUserChosenCards,
-    saveReadingResult,
     generateErrorMessage,
     startFortuneStream,
   ]);

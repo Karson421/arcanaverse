@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import showdown from 'showdown';
 
 /**
@@ -30,10 +31,41 @@ export const markdownToHtml = (markdownText, options = {}) => {
 
 /**
  * Safely renders HTML content by sanitizing it
- * This is a simple implementation; consider using DOMPurify for production
+ * Readings may contain formatting but no external content.
  * @param {string} html - The HTML to sanitize
  * @returns {Object} - Object with __html property for React's dangerouslySetInnerHTML
  */
 export const createMarkup = (html) => {
-  return { __html: html };
+  return {
+    __html: DOMPurify.sanitize(html, {
+      ALLOWED_TAGS: [
+        'p',
+        'strong',
+        'em',
+        'br',
+        'hr',
+        'ul',
+        'ol',
+        'li',
+        'blockquote',
+        'code',
+        'pre',
+        'h2',
+        'h3',
+        'h4',
+        'h5',
+        'h6',
+        'table',
+        'thead',
+        'tbody',
+        'tr',
+        'th',
+        'td',
+        'del',
+      ],
+      ALLOWED_ATTR: [],
+      ALLOW_DATA_ATTR: false,
+      ALLOW_ARIA_ATTR: false,
+    }),
+  };
 };

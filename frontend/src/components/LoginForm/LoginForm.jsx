@@ -54,7 +54,7 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
     try {
       setLoginLoading(true);
       if (
-        import.meta.env.DEV &&
+        (import.meta.env.DEV || import.meta.env.VITE_GUEST_LOGIN === 'true') &&
         loginFunction === logInWithEmailAndPassword &&
         params[0] === 'showcase@example.com'
       ) {
@@ -124,7 +124,8 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
     <FormContainer withBackground={false}>
       <FormTitle title="Login" subtitle="Please enter your credentials" />
       <div className="arc-account-fields">
-        {import.meta.env.DEV && (
+        {(import.meta.env.DEV ||
+          import.meta.env.VITE_GUEST_LOGIN === 'true') && (
           <div className="arc-demo-access">
             <button
               type="button"

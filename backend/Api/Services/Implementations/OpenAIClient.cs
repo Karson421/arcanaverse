@@ -21,15 +21,23 @@ namespace Api.Services.Implementations
         {
             try
             {
-                _apiKey =
-                    configuration.GetValue<string>("ExternalServices:OpenAI:ApiKey")
-                    ?? throw new Exception("OpenAI ApiKey is not configured");
-
-                _baseUrl =
-                    configuration.GetValue<string>("ExternalServices:OpenAI:BaseUrl")
-                    ?? "https://api.openai.com/v1";
-
-                _chatClient = new ChatClient(model: "gpt-4o", apiKey: _apiKey);
+                var key = configuration["OPENCODE_API_KEY"];
+                if (!string.IsNullOrWhiteSpace(key))
+                {
+                    _apiKey = key;
+                    _baseUrl = "https://opencode.ai/inference/openai/v1";
+                    _chatClient = new ChatClient(
+                        configuration["OPENCODE_MODEL"] ?? "deepseek-v4.1-flash",
+                        new ApiKeyCredential(_apiKey),
+                        new OpenAIClientOptions { Endpoint = new Uri(_baseUrl) });
+                }
+                else
+                {
+                    _apiKey = configuration["ExternalServices:OpenAI:ApiKey"]
+                        ?? throw new Exception("No inference key configured");
+                    _baseUrl = "https://api.openai.com/v1";
+                    _chatClient = new ChatClient(configuration["ExternalServices:OpenAI:Model"] ?? "gpt-6-luna", _apiKey);
+                }
             }
             catch (Exception ex)
             {
@@ -43,7 +51,7 @@ namespace Api.Services.Implementations
         {
             try
             {
-                ChatCompletion completion = await _chatClient.CompleteChatAsync(prompt);
+                ChatCompletion completion = await _chatClient.CompleteChatAsync(new ChatMessage[]{ new UserChatMessage(prompt) }, new ChatCompletionOptions { MaxOutputTokenCount=8192 });
                 return completion.Content[0].Text ?? string.Empty;
             }
             catch (Exception ex)
@@ -71,7 +79,7 @@ namespace Api.Services.Implementations
             try
             {
                 completionUpdates = _chatClient.CompleteChatStreamingAsync(
-                    messages,
+                    messages, new ChatCompletionOptions { MaxOutputTokenCount=8192 },
                     cancellationToken: cancellationToken
                 );
             }

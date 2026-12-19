@@ -50,6 +50,10 @@ namespace Api.Services.Implementations
                 // Username = request.Username,
                 Email = request.Email,
                 DisplayName = request.DisplayName,
+                BornCountry = request.BornCountry,
+                ResidenceCountry = request.ResidenceCountry,
+                DateOfBirth = request.DateOfBirth,
+                Gender = request.Gender,
                 CreatedAt = DateTime.UtcNow,
             };
 

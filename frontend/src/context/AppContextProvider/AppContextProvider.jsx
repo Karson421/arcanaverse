@@ -42,10 +42,6 @@ export function AppContextProvider({ children }) {
     false,
   );
 
-  // Default fallback text when stream fails
-  const fallbackText =
-    'Based on your selected cards, you are at a point of new beginnings with great potential ahead. Trust your intuition and use your resources wisely to manifest your desires.';
-
   // Use our custom hook for streaming functionality
   const {
     streamingText,
@@ -57,7 +53,6 @@ export function AppContextProvider({ children }) {
     clearStreamingText,
   } = useFortuneStream({
     onSaveResult: setReadingResult,
-    fallbackText,
   });
 
   const clearQuestionAndTheme = () => {

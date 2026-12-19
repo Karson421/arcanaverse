@@ -19,6 +19,15 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Local development only. Never include provider credentials in client builds.
+if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration["OPENCODE_API_KEY"]))
+{
+    var keyFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        ".config", "portfolio", "arcanaverse.key");
+    if (File.Exists(keyFile)) builder.Configuration["OPENCODE_API_KEY"] = File.ReadAllText(keyFile).Trim();
+}
+
+
 // Print the current environment for debugging
 Console.WriteLine($"Current environment: {builder.Environment.EnvironmentName}");
 
@@ -69,14 +78,8 @@ builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>>(serviceProvi
 // Configure Swagger with JWT support and versioning
 builder.Services.AddSwaggerGen(c =>
 {
-    // Add servers to ensure proper URL resolution - only use HTTP in development
-    c.AddServer(new OpenApiServer { Url = "http://localhost:5000" });
-
-    // Only add HTTPS server in production
-    if (!builder.Environment.IsDevelopment())
-    {
-        c.AddServer(new OpenApiServer { Url = "https://localhost:5001" });
-    }
+    // Use the request origin for both localhost and HTTPS deployments.
+    c.AddServer(new OpenApiServer { Url = "/" });
 
     // Configure JWT authentication in Swagger
     c.AddSecurityDefinition(
@@ -124,7 +127,11 @@ else
 {
     // Production environment → use the real SQL Server on RDS
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    Console.WriteLine($"Using SQL Server with connection string: {connectionString}");
+    if (string.IsNullOrWhiteSpace(connectionString) || builder.Configuration["JwtSettings:Secret"] is not {Length: >= 32} secret || secret.StartsWith("your-") || string.IsNullOrWhiteSpace(builder.Configuration["CorsPolicy:AllowedOrigins:0"]))
+        throw new InvalidOperationException("Configure database, JWT secret and allowed HTTPS origin.");
+    if (builder.Configuration["DatabaseProvider"] == "Sqlite")
+        builder.Services.AddDbContext<ApplicationDbContext>(opts => opts.UseSqlite(connectionString));
+    else
     builder.Services.AddDbContext<ApplicationDbContext>(opts =>
         opts.UseSqlServer(connectionString)
     );
@@ -195,7 +202,7 @@ builder
 
         // Enable Swagger token passing
         options.SaveToken = true;
-        options.RequireHttpsMetadata = false; // Allow testing without HTTPS
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment(); // Allow testing without HTTPS
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -235,6 +242,18 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+if (!app.Environment.IsDevelopment() && app.Configuration["TrustedProxy"] is string proxy)
+{
+    var options = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
+            Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto,
+        ForwardLimit = 1
+    };
+    options.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
+    app.UseForwardedHeaders(options);
+}
+// HealthController owns /healthz.
 
 // IMPORTANT: Position CORS middleware at the beginning of the pipeline
 app.UseCors("AllowAll");
@@ -290,13 +309,48 @@ if (!app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
+if (!app.Environment.IsDevelopment())
+{
+    var gate = new object();
+    var dir = app.Configuration["UsageDir"] ?? Path.Combine(AppContext.BaseDirectory, "usage");
+    Directory.CreateDirectory(dir);
+    app.Use(async (ctx, next) =>
+    {
+        var path = ctx.Request.Path;
+        if (HttpMethods.IsPost(ctx.Request.Method) && path.StartsWithSegments("/api/v1/Fortunes"))
+        {
+            if (ctx.User.Identity?.IsAuthenticated != true) {ctx.Response.StatusCode=401; return;}
+            if (string.IsNullOrWhiteSpace(app.Configuration["OPENCODE_API_KEY"]) &&
+                string.IsNullOrWhiteSpace(app.Configuration["ExternalServices:OpenAI:ApiKey"]))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                await ctx.Response.WriteAsJsonAsync(new {code="inference_unavailable"});
+                return;
+            }
+            var stamp = DateTime.UtcNow.ToString("yyyyMMdd");
+            var file = Path.Combine(dir, stamp+".txt");
+            var ip = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                Encoding.UTF8.GetBytes(stamp+"|"+ctx.Connection.RemoteIpAddress)));
+            lock (gate)
+            {
+                var rows = File.Exists(file) ? File.ReadAllLines(file) : Array.Empty<string>();
+                if (rows.Length >= app.Configuration.GetValue("UsageTotal",200) ||
+                    rows.Count(row => row == ip) >= app.Configuration.GetValue("UsagePerIp",10))
+                {ctx.Response.StatusCode=429; return;}
+                File.AppendAllLines(file,new[]{ip});
+            }
+        }
+        await next(ctx);
+    });
+}
 app.MapControllers();
 
 // Ensure database is created and migrations are applied
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.EnsureCreated();
+    if (db.Database.IsSqlServer()) db.Database.Migrate();
+    else db.Database.EnsureCreated();
     DbInitializer.InitializeData(db); // Changed from DbInitialiser to DbInitializer
 }
 

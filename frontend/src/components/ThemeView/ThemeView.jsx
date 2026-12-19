@@ -78,7 +78,7 @@ function ThemeView() {
     id: 0,
     name: 'Explore the themes',
     image: null,
-    description: 'Hover over any theme card for its explanation.',
+    description: 'Choose a theme to start your reading.',
   };
 
   const [themes, setThemes] = useState([]);

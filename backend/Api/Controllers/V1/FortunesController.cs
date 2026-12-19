@@ -57,13 +57,14 @@ namespace Api.Controllers.V1
                 var fortune = await _fortuneService.GenerateFortuneAsync(request);
                 return Ok(fortune);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return StatusCode(500, "Unable to generate a reading");
             }
         }
 
         [HttpPost("stream")]
+        [Authorize]
         public async Task StreamFortuneAsync(
             [FromBody] CreateFortuneRequest request,
             CancellationToken cancellationToken
@@ -115,7 +116,7 @@ namespace Api.Controllers.V1
             try
             {
                 // Create a StreamWriter that doesn't close the underlying stream when disposed
-                using var writer = new StreamWriter(Response.Body, Encoding.UTF8, leaveOpen: true)
+                using var writer = new StreamWriter(Response.Body, new UTF8Encoding(false), leaveOpen: true)
                 {
                     AutoFlush = true,
                 };
@@ -132,7 +133,8 @@ namespace Api.Controllers.V1
                     }
 
                     // Format as SSE with proper async methods
-                    await writer.WriteAsync($"data: {chunk}\n\n");
+                    var payload = System.Text.Json.JsonSerializer.Serialize(new { content = chunk });
+                    await writer.WriteAsync($"data: {payload}\n\n");
                     await writer.FlushAsync();
                 }
             }
@@ -141,19 +143,19 @@ namespace Api.Controllers.V1
                 // Just exit when canceled
                 return;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Handle error asynchronously
                 // Create a new writer for error handling to avoid "Cannot write to a closed TextWriter"
                 using var errorWriter = new StreamWriter(
                     Response.Body,
-                    Encoding.UTF8,
+                    new UTF8Encoding(false),
                     leaveOpen: true
                 )
                 {
                     AutoFlush = true,
                 };
-                await errorWriter.WriteAsync($"data: Error: {ex.Message}\n\n");
+                await errorWriter.WriteAsync("data: {\"type\":\"error\"}\n\n");
                 await errorWriter.FlushAsync();
             }
         }

@@ -1,0 +1,34 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { useFortuneStream } from '../hooks/useFortuneStream';
+
+afterEach(() => vi.unstubAllGlobals());
+
+it.each([
+  ['legacy', 'data: # Moon\n\n\ndata: New city\nTry a local café.\n\n'],
+  [
+    'JSON',
+    'data: {"content":"# Moon\\n"}\n\ndata: {"content":"New city\\nTry a local café."}\n\n',
+  ],
+])(
+  'keeps multiline %s readings across split bytes and saves the final text',
+  async (_, wire) => {
+    const bytes = new TextEncoder().encode(wire);
+    let offset = 0;
+    const read = async () =>
+      offset < bytes.length
+        ? { value: bytes.slice(offset, ++offset), done: false }
+        : { done: true };
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      body: { getReader: () => ({ read }) },
+    }));
+    const save = vi.fn();
+    const { result } = renderHook(() =>
+      useFortuneStream({ onSaveResult: save }),
+    );
+    await act(async () => result.current.startFortuneStream({}));
+    const expected = '# Moon\nNew city\nTry a local café.';
+    await waitFor(() => expect(save).toHaveBeenCalledWith(expected));
+    expect(result.current.streamingText).toBe(expected);
+  },
+);

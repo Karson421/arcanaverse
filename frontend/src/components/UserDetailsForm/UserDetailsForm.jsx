@@ -168,23 +168,24 @@ function UserDetailsForm() {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="min-w-[400px] max-w-[600px] w-[calc(100vw-4.5rem)]"
-    >
+    <form onSubmit={handleSubmit} className="min-w-0 w-full max-w-[600px]">
+      <p className="text-sm text-gray-600 mb-4">
+        Readings use your profile, question and cards. These details are sent to
+        the AI provider. You can use a nickname and sample details.
+      </p>
       <Fieldset legend="type your details" legendDisplay="hidden">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1">{UserName()}</div>
-            <div className="flex-1">{Gender()}</div>
-            <div className="flex-1">{DateOfBirth()}</div>
+            <div className="flex-1 min-w-0">{UserName()}</div>
+            <div className="flex-1 min-w-0">{Gender()}</div>
+            <div className="flex-1 min-w-0">{DateOfBirth()}</div>
           </div>
 
           <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <PlaceOfBirth />
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <Residency />
             </div>
           </div>

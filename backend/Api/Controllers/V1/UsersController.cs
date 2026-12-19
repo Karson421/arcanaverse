@@ -10,7 +10,7 @@ namespace Api.Controllers.V1
     [ApiVersion("1.0")]
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    // [Authorize]
+    [Authorize]
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -21,6 +21,7 @@ namespace Api.Controllers.V1
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetUsers()
         {
             var users = await _userService.GetAllUsersAsync();
@@ -30,6 +31,7 @@ namespace Api.Controllers.V1
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDto>> GetUser(Guid id)
         {
+            if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString()) return Forbid();
             var user = await _userService.GetUserByIdAsync(id);
             if (user == null)
             {
@@ -61,6 +63,7 @@ namespace Api.Controllers.V1
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UserDto>> CreateUser(CreateUserRequest request)
         {
             try
@@ -85,8 +88,10 @@ namespace Api.Controllers.V1
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(Guid id, CreateUserRequest request)
         {
+            if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString()) return Forbid();
             try
             {
+                request.Email = User.FindFirstValue(ClaimTypes.Email)!;
                 await _userService.UpdateUserAsync(id, request);
                 return NoContent();
             }
@@ -103,6 +108,7 @@ namespace Api.Controllers.V1
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(Guid id)
         {
+            if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString()) return Forbid();
             var result = await _userService.DeleteUserAsync(id);
             if (!result)
             {
