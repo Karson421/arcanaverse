@@ -17,14 +17,15 @@ namespace Api.Repositories
 
         public async Task<IEnumerable<Card>> GetRandomCardsAsync(int? limit = null)
         {
-            var query = _context.Cards.AsQueryable();
+            var cards = await _context.Cards.ToListAsync();
 
-            if (limit.HasValue)
+            if (!limit.HasValue)
             {
-                query = query.OrderBy(c => Guid.NewGuid()).Take(limit.Value);
+                return cards;
             }
 
-            return await query.ToListAsync();
+            // Shuffle in memory so this works with SQLite as well as the in-memory provider.
+            return cards.OrderBy(_ => Random.Shared.Next()).Take(limit.Value).ToList();
         }
 
         public async Task<Card?> GetCardByIdAsync(Guid id)
