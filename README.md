@@ -1,13 +1,28 @@
-# ArcanaVerse Showcase
+# ArcanaVerse
 
-ArcanaVerse is a tarot-themed web application built by a university team. It presents themed readings and card selections through a React interface and an ASP.NET Core API.
+[Live demo](https://arcanaverse-20-89-97-249.sslip.io/) · [Case study](https://karson421.github.io/karson-portfolio/work/arcanaverse/) · [Portfolio](https://karson421.github.io/karson-portfolio/)
+
+Ask a question, draw cards and watch a personalised reading stream in using your question, profile and selected cards.
+
+**React · Vite · ASP.NET Core 10 · SQLite**
+
+[![ArcanaVerse interface](https://karson421.github.io/karson-portfolio/assets/arcana.jpg)](https://arcanaverse-20-89-97-249.sslip.io/)
+
+## Try it
+
+Use the showcase login, choose a theme and draw cards. Try a fictional question such as “What should I focus on when learning a new skill?”
+
+## Explore the code
+
+- [Frontend — useFortuneStream.js](frontend/src/hooks/useFortuneStream.js)
+- [Backend — FortunesController.cs](backend/Api/Controllers/V1/FortunesController.cs)
 
 ## Project source and attribution
 
 - Source project: `UOA-CS732-S1-2025/group-project-42`, a private team repository.
 - This is an independent showcase copy with a new Git history. The source repository is unchanged.
 - This was a team project. This repository does not claim that Karson built the whole application alone.
-- Draft contribution areas in the project notes include early card components, shared state for card selection, and gallery loading. Some of this work was later changed by teammates. Karson will confirm the final scope before this copy is made public.
+- The project notes provisionally attribute the following work to Karson — early card components, shared state for card selection, and gallery loading. Some of this work was later changed by teammates.
 - No teammate names or contact details are reproduced here.
 
 ## Technology
