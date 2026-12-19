@@ -161,3 +161,76 @@
   transition: all 0.3s ease;
   transform: rotateY(180deg);
 }
+
+.tarot-card-back img,
+.tarot-card-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Responsive card sizing */
+@media (max-width: 1024px) {
+  .card-container .tarot-card {
+    width: clamp(8.4rem, 25vw, 11rem);
+    height: auto;
+    aspect-ratio: 2 / 3;
+  }
+}
+
+@media (max-width: 768px), (hover: none) {
+  .tarot-card-inner:hover {
+    position: relative;
+    animation: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .tarot-card.flipped .tarot-card-inner,
+  .tarot-card.flipped .tarot-card-inner:hover {
+    transform: rotateY(180deg) translateY(-8px) scale(1.03);
+  }
+
+  .tarot-card-description {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tarot-card.flipped:hover .tarot-card-description {
+    opacity: 0;
+  }
+
+  .card-number {
+    left: -6px;
+    top: -5px;
+    width: 26px;
+    height: 26px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .card-container .tarot-card {
+    width: clamp(6.3rem, calc((100vw - 56px) / 3), 11rem);
+    height: auto;
+    aspect-ratio: 2 / 3;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-container .tarot-card {
+    width: calc((100vw - 56px) / 3);
+    min-width: 0;
+    max-width: 112px;
+  }
+
+  .tarot-card-inner:hover {
+    border-radius: 8px;
+  }
+
+  .tarot-card-front,
+  .tarot-card-back {
+    border-radius: 8px;
+  }
+}
