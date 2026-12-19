@@ -2,7 +2,13 @@ import Card from '../../components/Card/Card';
 import './FortunePage.css';
 import { useNavigate } from 'react-router-dom';
 import { Button, Box } from 'gestalt';
-import React, { useState, useContext, useCallback, useEffect } from 'react';
+import React, {
+  useState,
+  useContext,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
 import PropTypes from 'prop-types';
 import LoadingAnimation from '../../components/LoadingAnimation/LoadingAnimation';
 import ErrorMessage from '../../components/ErrorMessage';
@@ -218,8 +224,11 @@ const ResultsDisplay = ({
   readingResult,
   userChosenCards,
   onNewReading,
+  onRetry,
   isLoading,
+  error,
 }) => {
+  const hasText = Boolean(readingResult && readingResult.trim());
   return (
     <div className="results-container">
       <h1 className="reading-title"> Your ArcanaVerse Reading </h1>
@@ -238,8 +247,38 @@ const ResultsDisplay = ({
         </div>
       )}
 
-      {!isLoading && (
+      {!isLoading && hasText && (
         <ReadingInterpretationDisplay readingText={readingResult} />
+      )}
+
+      {!isLoading && error && (
+        <div className="reading-error" role="alert">
+          <p className="reading-error-title">The reading was interrupted</p>
+          <p className="reading-error-text">{error}</p>
+          <button
+            type="button"
+            className="reading-retry-button"
+            onClick={onRetry}
+          >
+            Try the reading again
+          </button>
+        </div>
+      )}
+
+      {!isLoading && !error && !hasText && (
+        <div className="reading-error" role="alert">
+          <p className="reading-error-title">No answer received</p>
+          <p className="reading-error-text">
+            The cards are ready but the oracle did not answer. Please try again.
+          </p>
+          <button
+            type="button"
+            className="reading-retry-button"
+            onClick={onRetry}
+          >
+            Try the reading again
+          </button>
+        </div>
       )}
 
       <NewReadingButton onClick={onNewReading} />
@@ -258,7 +297,9 @@ ResultsDisplay.propTypes = {
     }),
   ),
   onNewReading: PropTypes.func.isRequired,
+  onRetry: PropTypes.func.isRequired,
   isLoading: PropTypes.bool,
+  error: PropTypes.string,
 };
 
 /**
@@ -270,6 +311,7 @@ const FortunePage = () => {
   const [readingResult, setReadingResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  const lastRequestRef = useRef(null);
 
   // AppContext provides user theme, prompt, and methods to save/clear reading results
   const {
@@ -352,17 +394,19 @@ const FortunePage = () => {
       const currentCardIds = [...selectedCardsID];
       const currentPrompt = userPrompt || '';
       const currentTheme = userChosenTheme?.id || null;
+      const requestBody = {
+        cardIds: currentCardIds,
+        question: currentPrompt,
+        themeId: currentTheme,
+      };
+      lastRequestRef.current = requestBody;
 
       // Add a small delay to ensure state updates complete before starting stream
       // This helps prevent the "Component unmounted" issue during navigation
       setTimeout(() => {
         // Only start stream if component is still mounted
         console.log('Component is mounted, starting stream');
-        startFortuneStream({
-          cardIds: currentCardIds,
-          question: currentPrompt,
-          themeId: currentTheme,
-        });
+        startFortuneStream(requestBody);
       }, 150);
     } catch (error) {
       // Handle error directly instead of using a hook
@@ -385,6 +429,13 @@ const FortunePage = () => {
     generateErrorMessage,
     startFortuneStream,
   ]);
+
+  const handleRetryReading = useCallback(() => {
+    if (!lastRequestRef.current) return;
+    setErrorMessage(null);
+    setShowResults(true);
+    startFortuneStream(lastRequestRef.current);
+  }, [startFortuneStream]);
 
   /**
    * Reset all state for a new reading
@@ -444,7 +495,9 @@ const FortunePage = () => {
         }
         userChosenCards={userChosenCards}
         onNewReading={handleNewReading}
+        onRetry={handleRetryReading}
         isLoading={isStreamLoading}
+        error={streamError}
       />
     );
   }
