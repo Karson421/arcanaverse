@@ -37,7 +37,7 @@ it('flips and shows front side with description when clicked', () => {
   fireEvent.click(card);
 
   // Should show the front image
-  expect(getByAltText('Tarot Card Front')).toBeInTheDocument();
+  expect(getByAltText('The Fool')).toBeInTheDocument();
 
   // Should now show the title and description
   expect(getByText('The Fool')).toBeInTheDocument();
@@ -61,7 +61,7 @@ it('shows front side initially when initialFlipped is true', () => {
   );
 
   // Should show the front image
-  expect(getByAltText('Tarot Card Front')).toBeInTheDocument();
+  expect(getByAltText('The Fool')).toBeInTheDocument();
 
   // Should show the title and description since card is flipped
   expect(getByText('The Fool')).toBeInTheDocument();
@@ -142,14 +142,14 @@ it('does not flip back once flipped to front', () => {
   fireEvent.click(card);
 
   // Verify it's showing the front
-  expect(getByAltText('Tarot Card Front')).toBeInTheDocument();
+  expect(getByAltText('The Fool')).toBeInTheDocument();
   expect(getByText('The Fool')).toBeInTheDocument();
 
   // Click the card again to try to flip it back
   fireEvent.click(card);
 
   // Should still show the front image and text (not flipping back)
-  expect(getByAltText('Tarot Card Front')).toBeInTheDocument();
+  expect(getByAltText('The Fool')).toBeInTheDocument();
   expect(getByText('The Fool')).toBeInTheDocument();
 });
 

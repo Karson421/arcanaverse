@@ -15,7 +15,7 @@ function RootLayoutPage() {
       alignItems="center"
       justifyContent="start"
       direction="column"
-      height="100vh"
+      height="100dvh"
     >
       <UserAvatarButton />
       <Box marginBottom={5}>

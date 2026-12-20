@@ -19,14 +19,31 @@ export const setLogoutHandler = (handler) => {
   logoutHandler = handler;
 };
 
+// Run the registered logout flow and send the user back to the login page.
+// Shared by axios 401 handling and raw fetch streams.
+export const handleUnauthorized = () => {
+  if (!logoutHandler) {
+    console.warn('No logout handler available to handle 401 error');
+    return;
+  }
+  logoutHandler();
+
+  // Optionally redirect to login page
+  if (window && window.location && window.location.pathname !== '/') {
+    window.location.href = '/';
+  }
+};
+
 // Request interceptor for logging or adding dynamic headers
 apiClient.interceptors.request.use(
   (config) => {
     // Log request details for debugging
-    console.log(`API Request: ${config.method.toUpperCase()} ${config.url}`, {
-      withCredentials: config.withCredentials,
-      headers: config.headers,
-    });
+    if (import.meta.env.DEV) {
+      console.log(`API Request: ${config.method.toUpperCase()} ${config.url}`, {
+        withCredentials: config.withCredentials,
+        headers: config.headers,
+      });
+    }
 
     // Always ensure withCredentials is true to send cookies with every request
     config.withCredentials = true;
@@ -42,7 +59,11 @@ apiClient.interceptors.request.use(
 // Response interceptor for handling common response patterns
 apiClient.interceptors.response.use(
   (response) => {
-    console.log(`API Response: ${response.status} for ${response.config.url}`);
+    if (import.meta.env.DEV) {
+      console.log(
+        `API Response: ${response.status} for ${response.config.url}`,
+      );
+    }
     return response;
   },
   (error) => {
@@ -54,24 +75,16 @@ apiClient.interceptors.response.use(
       );
 
       // Handle 401 Unauthorized errors globally
-      const isSignInRequest = [
+      const isAuthRequest = [
         API_CONFIG.ENDPOINTS.LOGIN,
+        API_CONFIG.ENDPOINTS.LOGOUT,
         '/showcase/login',
       ].includes(error.config?.url);
-      if (error.response.status === 401 && !isSignInRequest) {
+      if (error.response.status === 401 && !isAuthRequest) {
         console.log('Session expired or unauthorized. Logging out user.');
 
         // Execute logout if handler is available
-        if (logoutHandler) {
-          logoutHandler();
-
-          // Optionally redirect to login page
-          if (window && window.location && window.location.pathname !== '/') {
-            window.location.href = '/';
-          }
-        } else {
-          console.warn('No logout handler available to handle 401 error');
-        }
+        handleUnauthorized();
       }
 
       // Handle 404 errors for user/me endpoint specifically

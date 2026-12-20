@@ -60,7 +60,7 @@ public sealed class ModelStream(IHttpClientFactory factory, IConfiguration confi
                 }
             }
             catch (Exception e) when (free && !deadline.IsCancellationRequested &&
-                e is HttpRequestException or OperationCanceledException or InvalidDataException or JsonException) {
+                e is HttpRequestException or OperationCanceledException or InvalidDataException or JsonException or InvalidOperationException) {
                 log.LogWarning("{Model} failed before display after {Elapsed} ms ({Kind})",route.Model,timer.ElapsedMilliseconds,e.GetType().Name);
                 continue;
             }

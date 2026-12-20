@@ -3,7 +3,8 @@ import { AppContext } from './AppContext.jsx';
 import { useLocalStorage, useSessionStorage } from 'react-use';
 import { useEffect, useCallback } from 'react';
 import { useFortuneStream } from '$/hooks/useFortuneStream';
-import { setLogoutHandler } from '$/utils/apiClient';
+import apiClient, { setLogoutHandler } from '$/utils/apiClient';
+import { API_CONFIG } from '$/constants/config';
 
 import { logout as firebaseLogout } from '$/utils/firebase.js';
 
@@ -51,6 +52,7 @@ export function AppContextProvider({ children }) {
     startFortuneStream,
     cleanupStream,
     clearStreamingText,
+    clearStreamError,
   } = useFortuneStream({
     onSaveResult: setReadingResult,
   });
@@ -75,6 +77,14 @@ export function AppContextProvider({ children }) {
   };
 
   const logout = useCallback(() => {
+    // Clear the server-side auth cookie; ignore failures (e.g. already expired)
+    apiClient.post(API_CONFIG.ENDPOINTS.LOGOUT).catch(() => {});
+
+    // Stop any in-flight reading stream and clear its state
+    cleanupStream();
+    clearStreamingText();
+    clearStreamError();
+
     // Clear the local storage
     setIsLoggedIn(false);
     // Log out from Firebase
@@ -104,6 +114,9 @@ export function AppContextProvider({ children }) {
     setProfileFetched,
     setLoginLoading,
     setIsModalOpen,
+    cleanupStream,
+    clearStreamingText,
+    clearStreamError,
   ]);
 
   // Register logout handler with API client

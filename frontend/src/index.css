@@ -1,7 +1,7 @@
 @layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
 @import 'gestalt/dist/gestalt.css';
 @import 'gestalt-datepicker/dist/gestalt-datepicker.css';
@@ -20,11 +20,11 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --figma-pink: #F4CAE0;
-  --figma-red: #FFAE8B;
-  --figma-yellow: #FFE1AD;
-  --figma-grass: #EEF8B6;
-  --figma-green: #C7F3DD;
+  --figma-pink: #f4cae0;
+  --figma-red: #ffae8b;
+  --figma-yellow: #ffe1ad;
+  --figma-grass: #eef8b6;
+  --figma-green: #c7f3dd;
 }
 
 /* Global styles that might still be needed */
@@ -35,6 +35,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   flex-direction: column;
+}
+
+button {
   user-select: none;
 }
 
@@ -64,24 +67,24 @@ select#gender {
   min-width: 115px;
 }
 
-button[name="login-button"]>div {
-  background-color: #FFAE8B !important;
+button[name='login-button'] > div {
+  background-color: #ffae8b !important;
 }
 
-button[name="login-button"]:hover>div {
-  background-color: #FF9E6B !important;
+button[name='login-button']:hover > div {
+  background-color: #ff9e6b !important;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
   transform: translateY(-2px);
   transition: all 0.3s ease;
 }
 
-button[name="edit-button"]>div {
+button[name='edit-button'] > div {
   background-color: var(--color-pink-500);
   transition: background-color 0.3s ease;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 
-button[name="edit-button"]:hover>div {
+button[name='edit-button']:hover > div {
   background-color: var(--color-pink-600);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }

@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { API_CONFIG } from '../constants/config';
+import { handleUnauthorized } from '../utils/apiClient';
 
 /**
  * Custom hook for handling fortune streaming functionality
@@ -81,6 +82,14 @@ export function useFortuneStream({ onSaveResult }) {
         signal: abortController.signal,
       })
         .then((response) => {
+          if (response.status === 401) {
+            // Session expired: run the shared logout/redirect flow instead of
+            // leaving the user with a retry message that can never succeed.
+            cleanupStream();
+            setStreamError(null);
+            handleUnauthorized();
+            return;
+          }
           if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
           }
@@ -177,7 +186,7 @@ export function useFortuneStream({ onSaveResult }) {
           cleanupStream();
           setStreamError(
             error.message.includes('429')
-              ? 'Daily limit reached. Email sunkarson@gmail.com to request additional readings.'
+              ? 'Daily limit reached. Email sunkarson@muse.ai to request additional readings.'
               : 'Could not complete your reading. Please try again.',
           );
         });
@@ -220,6 +229,11 @@ export function useFortuneStream({ onSaveResult }) {
     setStreamingText('');
   }, []);
 
+  // Clear streaming error
+  const clearStreamError = useCallback(() => {
+    setStreamError(null);
+  }, []);
+
   return {
     // State
     streamingText,
@@ -230,6 +244,7 @@ export function useFortuneStream({ onSaveResult }) {
     startFortuneStream,
     cleanupStream,
     clearStreamingText,
+    clearStreamError,
   };
 }
 

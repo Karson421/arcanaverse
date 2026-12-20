@@ -23,15 +23,32 @@ const colorMap = {
   White: '#FFFFFF',
 };
 
-function DailyFortuneContent({ loading, error, dailyFortune, onClick }) {
+function DailyFortuneContent({
+  loading,
+  error,
+  dailyFortune,
+  onClick,
+  onRetry,
+}) {
   return (
     <section className="daily-fortune" aria-labelledby="daily-fortune-title">
       <h1 id="daily-fortune-title">Daily Fortune</h1>
 
       {error ? (
-        <p role="alert" className="daily-fortune-status">
-          {error}
-        </p>
+        <>
+          <p role="alert" className="daily-fortune-status">
+            {error}
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              className="daily-fortune-retry"
+              onClick={onRetry}
+            >
+              Try again
+            </button>
+          )}
+        </>
       ) : dailyFortune && !loading ? (
         <div className="fortune-card">
           <div className="fortune-main">
@@ -76,6 +93,7 @@ function DailyFortuneContent({ loading, error, dailyFortune, onClick }) {
 
 DailyFortuneContent.propTypes = {
   onClick: PropTypes.func.isRequired,
+  onRetry: PropTypes.func,
   loading: PropTypes.bool,
   error: PropTypes.string,
   dailyFortune: PropTypes.shape({

@@ -28,7 +28,7 @@ function UserQuestionInput() {
     ) {
       setError(
         compactScript
-          ? '请用至少四个字描述你的问题。'
+          ? 'Please describe your question in at least four characters.'
           : 'Add a little detail. Use at least four words and ten characters.',
       );
       field.current.focus();

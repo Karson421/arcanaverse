@@ -16,7 +16,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<RootLayoutPage />}>
-            <Route path="/" element={<Navigate to="/home" />} />
+            <Route path="/" element={<Navigate replace to="/home" />} />
             <Route path="home" element={<UserInputPage />} />
             <Route
               path="user-info-input"

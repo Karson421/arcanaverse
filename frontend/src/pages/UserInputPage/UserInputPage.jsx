@@ -6,7 +6,7 @@ import FloatingPrompt from '../../components/FloatingPrompt/FloatingPrompt';
 import { AppContext } from '$/context/AppContextProvider';
 import DailyFortuneContent from '../../components/DailyFortuneContent/DailyFortuneContent';
 import LoginForm from '$/components/LoginForm';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { API_CONFIG } from '$/constants/config';
 import apiClient from '$/utils/apiClient';
 import { SEO_TITLE } from '$/constants/seo';
@@ -39,9 +39,12 @@ function UserInputPage() {
    */
   const [dailyFortuneLoading, setDailyFortuneLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [fortuneAttempt, setFortuneAttempt] = useState(0);
   const fortuneFetchedRef = useRef(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.from;
 
   useEffect(() => {
     const fetchDailyFortune = async () => {
@@ -62,17 +65,24 @@ function UserInputPage() {
           API_CONFIG.ENDPOINTS.DAILY_FORTUNES_ME,
         );
         setDailyFortune(response.data);
+        setError(null);
+        fortuneFetchedRef.current = true; // Mark as fetched only after success
       } catch (err) {
         console.error('Error fetching daily fortune:', err);
         setError('Failed to load your daily fortune');
       } finally {
-        fortuneFetchedRef.current = true; // Mark as fetched
         setDailyFortuneLoading(false);
       }
     };
 
     fetchDailyFortune();
-  }, [isLoggedIn]); // Only re-run if login status changes
+  }, [isLoggedIn, fortuneAttempt]);
+
+  const retryDailyFortune = () => {
+    fortuneFetchedRef.current = false;
+    setError(null);
+    setFortuneAttempt((attempt) => attempt + 1);
+  };
 
   useEffect(() => {
     // Only fetch user profile once when logged in and not already fetched
@@ -101,6 +111,10 @@ function UserInputPage() {
         // Put this setting after the navigation to avoid flickering
         setProfileFetched(true); // Mark profile as fetched
         setIsModalOpen(true);
+        // Return to the protected page that sent the user to login.
+        if (returnTo && returnTo !== '/home') {
+          navigate(returnTo, { replace: true });
+        }
       } catch (err) {
         console.error('Error fetching user profile:', err);
 
@@ -132,6 +146,7 @@ function UserInputPage() {
     logout,
     setLoginLoading,
     setIsModalOpen,
+    returnTo,
   ]);
 
   useEffect(() => {
@@ -177,6 +192,7 @@ function UserInputPage() {
               error={error}
               dailyFortune={dailyFortune}
               onClick={toggleModalOpen}
+              onRetry={retryDailyFortune}
             />
           </>
         )}

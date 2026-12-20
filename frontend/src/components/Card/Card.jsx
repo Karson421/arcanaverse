@@ -25,7 +25,11 @@ const Card = ({
           <img onError={showFallback} src={backImage} alt="Tarot Card Back" />
         </div>
         <div className="tarot-card-front">
-          <img onError={showFallback} src={frontImage} alt="Tarot Card Front" />
+          <img
+            onError={showFallback}
+            src={frontImage}
+            alt={name || 'Tarot Card Front'}
+          />
           <div className="tarot-card-description">
             <h3>{name}</h3>
             <p>{description}</p>
