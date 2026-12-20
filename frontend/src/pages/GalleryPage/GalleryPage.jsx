@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { API_CONFIG } from '$/constants/config';
 import apiClient from '$/utils/apiClient';
+import { cardNote } from '../../utils/cardNote';
 import './GalleryPage.css';
 
 const PAGE_SIZE = 18;
@@ -38,6 +39,16 @@ function GalleryPage() {
     name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const visible = matches.slice(0, limit);
+
+  const selectedIndex = matches.indexOf(selected);
+  function move(delta) {
+    const next = (selectedIndex + delta + matches.length) % matches.length;
+    setSelected(matches[next]);
+    setLimit((current) =>
+      Math.max(current, Math.ceil((next + 1) / PAGE_SIZE) * PAGE_SIZE),
+    );
+    dialog.current.scrollTop = 0;
+  }
 
   function loadFallback(event) {
     const image = event.currentTarget;
@@ -85,11 +96,24 @@ function GalleryPage() {
             </p>
           </div>
           {matches.length === 0 && (
-            <p className="arc-gallery-status">
-              {query.trim()
-                ? 'No cards match that name.'
-                : 'No cards are available.'}
-            </p>
+            <div className="arc-gallery-status">
+              <p>
+                {query.trim()
+                  ? 'No cards match that name.'
+                  : 'No cards are available.'}
+              </p>
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setLimit(PAGE_SIZE);
+                  }}
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
           )}
           <ul className="arc-gallery-grid">
             {visible.map((card) => (
@@ -123,26 +147,53 @@ function GalleryPage() {
         className="arc-gallery-dialog"
         aria-labelledby="arc-card-title"
         onClose={() => setSelected(null)}
+        onKeyDown={(e) => {
+          if (e.altKey || e.metaKey || e.ctrlKey) return;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            move(e.key === 'ArrowLeft' ? -1 : 1);
+          }
+        }}
       >
         {selected && (
-          <div className="arc-card-detail">
-            <img
-              key={selected.id}
-              src={selected.imageSource || fallback}
-              alt={selected.name}
-              onError={loadFallback}
-            />
-            <div>
-              <h2 id="arc-card-title">{selected.name}</h2>
-              <p>
-                {selected.description ||
-                  'A description is unavailable for this card.'}
-              </p>
+          <>
+            <div className="arc-card-nav">
+              <button
+                type="button"
+                disabled={matches.length < 2}
+                aria-label="Previous card"
+                onClick={() => move(-1)}
+              >
+                ←
+              </button>
+              <span aria-live="polite">
+                {selectedIndex + 1} / {matches.length}
+              </span>
+              <button
+                type="button"
+                disabled={matches.length < 2}
+                aria-label="Next card"
+                onClick={() => move(1)}
+              >
+                →
+              </button>
               <form method="dialog">
                 <button type="submit">Close</button>
               </form>
             </div>
-          </div>
+            <div className="arc-card-detail">
+              <img
+                key={selected.id}
+                src={selected.imageSource || fallback}
+                alt={selected.name}
+                onError={loadFallback}
+              />
+              <div aria-live="polite">
+                <h2 id="arc-card-title">{selected.name}</h2>
+                <p>{cardNote(selected)}</p>
+              </div>
+            </div>
+          </>
         )}
       </dialog>
     </main>

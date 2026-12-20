@@ -190,6 +190,8 @@ export function useFortuneStream({ onSaveResult }) {
         }
         abortControllerRef.current = null;
         const finalText = collected;
+        // A proxy can deliver the last content and completion frames together.
+        setStreamingText(finalText);
         setIsStreaming(false);
         setStreamLoading(false);
 

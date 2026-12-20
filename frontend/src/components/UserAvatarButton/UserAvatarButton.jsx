@@ -16,7 +16,7 @@ function UserAvatarButton() {
   const anchorRef = useRef(null);
   const PAGE_HEADER_ZINDEX = new FixedZIndex(10);
 
-  const { userProfile, isLoggedIn, logout, toggleModalOpen } =
+  const { userProfile, isLoggedIn, logout, setIsModalOpen } =
     useContext(AppContext);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ function UserAvatarButton() {
         navigate('/user-info-input');
         break;
       case 'daily-fortune':
-        toggleModalOpen();
+        setIsModalOpen(true);
         navigate('/');
         break;
       case 'card-gallery':
@@ -61,6 +61,8 @@ function UserAvatarButton() {
               className="bg-transparent border-0 p-0 m-0 cursor-pointer"
               onClick={handleAvatarButtonClick}
               aria-label="User menu"
+              aria-haspopup="menu"
+              aria-expanded={open}
               type="button"
               ref={anchorRef}
             >

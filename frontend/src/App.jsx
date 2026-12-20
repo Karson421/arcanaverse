@@ -51,6 +51,10 @@ function App() {
               }
             />
 
+            <Route
+              path="profile/edit"
+              element={<Navigate replace to="/user-info-input" />}
+            />
             <Route path="sign-up" element={<SignUpPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

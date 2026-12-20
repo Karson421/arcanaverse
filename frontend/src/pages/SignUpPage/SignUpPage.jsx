@@ -69,7 +69,6 @@ const SignUp = () => {
 
   function handleNameChange(event) {
     const { value } = event;
-    console.log(event);
 
     if (value.length > 50) {
       return;
@@ -107,6 +106,29 @@ const SignUp = () => {
     setLoading(false);
   }
 
+  if (!auth) {
+    const guest =
+      import.meta.env.DEV || import.meta.env.VITE_GUEST_LOGIN === 'true';
+    return (
+      <main className="arc-signup arc-signup-panel">
+        <title>{SEO_TITLE.SIGN_UP}</title>
+        <h1>Sign up</h1>
+        <p>
+          Personal registration is unavailable on this site.
+          {guest &&
+            ' Try a reading with the demo account instead. No email or password is required.'}
+        </p>
+        <button
+          type="button"
+          className="arc-login-submit"
+          onClick={() => navigate('/home')}
+        >
+          Back to sign in
+        </button>
+      </main>
+    );
+  }
+
   const isDisabled =
     !auth ||
     !username.trim() ||
@@ -132,12 +154,6 @@ const SignUp = () => {
               {Email()}
               {Password()}
               {ConfirmPassword()}
-              {!auth && (
-                <p className="arc-account-error">
-                  Registration is unavailable in this installation. You can
-                  still use the demo account on the login page.
-                </p>
-              )}
               {error && (
                 <p role="alert" className="arc-account-error">
                   {error.message}

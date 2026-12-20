@@ -234,3 +234,12 @@
     border-radius: 8px;
   }
 }
+
+.card-wrapper:focus-visible {outline:3px solid #5b3279;outline-offset:5px;border-radius:12px}
+.card-wrapper:disabled {cursor:default}
+.card-wrapper .tarot-card.flipped .tarot-card-front {box-shadow:0 9px 22px #29142d45,0 0 0 2px #a57856}
+.card-wrapper .card-number {background:#36243f;color:#fff4df}
+.card-wrapper .tarot-card-description {transition:opacity .24s ease}
+@media(prefers-reduced-motion:reduce) {
+  .tarot-card, .tarot-card-inner, .tarot-card-description, .card-number {transition:none!important;animation:none!important}
+}

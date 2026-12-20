@@ -45,7 +45,13 @@ function UserInputPage() {
 
   useEffect(() => {
     const fetchDailyFortune = async () => {
-      if (fortuneFetchedRef.current || !isLoggedIn) return; // Prevent multiple fetches
+      if (!isLoggedIn) {
+        fortuneFetchedRef.current = false;
+        setDailyFortune(null);
+        setError(null);
+        return;
+      }
+      if (fortuneFetchedRef.current) return;
 
       setDailyFortuneLoading(true);
       try {
@@ -82,9 +88,11 @@ function UserInputPage() {
 
         // If the user is logged in, but the information is missing, showing a form
         const isDemo =
-          import.meta.env.DEV &&
+          (import.meta.env.DEV ||
+            import.meta.env.VITE_GUEST_LOGIN === 'true') &&
           response.data?.email === 'showcase@example.com';
         if (!isDemo && missingProfileInfo(response.data)) {
+          setLoginLoading(false);
           navigate('/user-info-input');
           setIsModalOpen(true);
           return;
@@ -108,6 +116,7 @@ function UserInputPage() {
         }
 
         setError('Failed to load user profile');
+        setIsModalOpen(true);
       }
       // Put this setting out of the finally block to avoid flickering
       setLoginLoading(false);
@@ -116,13 +125,13 @@ function UserInputPage() {
     getUserProfile();
   }, [
     isLoggedIn,
-    dailyFortuneLoading,
     navigate,
     setUserProfile,
     profileFetched,
     setProfileFetched,
     logout,
     setLoginLoading,
+    setIsModalOpen,
   ]);
 
   useEffect(() => {
@@ -144,7 +153,11 @@ function UserInputPage() {
   return (
     <>
       <title>{SEO_TITLE.HOME}</title>
-      <FloatingPrompt visible={isModalOpen} shouldReduceMotion={noMotionFlag}>
+      <FloatingPrompt
+        visible={isModalOpen}
+        onDismiss={isLoggedIn && profileFetched ? toggleModalOpen : undefined}
+        shouldReduceMotion={noMotionFlag}
+      >
         {/* // If the user is not logged in, display the login form */}
         {/* // the fetching of user profile process uses the loginLoading state too. */}
         {!isLoggedIn || !profileFetched ? (
@@ -172,7 +185,7 @@ function UserInputPage() {
         <UserQuestionInput />
       </div>
       <Box marginBottom={2} />
-      <h2 className="divider-text">- or -</h2>
+      <div className="arc-or">or</div>
       <Box marginBottom={2} />
       <h2 className="theme-instruction-text">Explore readings by theme</h2>
       <div className="arc-home-themes">

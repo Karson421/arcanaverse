@@ -70,3 +70,25 @@ it('keeps one pending reading and shows its first frame before EOF', async () =>
   expect(result.current.streamError).toMatch(/No answer/);
   expect(result.current.streamLoading).toBe(false);
 });
+
+it('renders the full reading when the completion event is in the same chunk', async () => {
+  const body =
+    'data: {"content":"One full answer."}\n\ndata: {"type":"complete"}\n\n';
+  vi.stubGlobal('fetch', async () => ({
+    ok: true,
+    body: {
+      getReader: () => ({
+        read: async () => ({
+          value: new TextEncoder().encode(body),
+          done: false,
+        }),
+      }),
+    },
+  }));
+  const save = vi.fn();
+  const { result } = renderHook(() => useFortuneStream({ onSaveResult: save }));
+  await act(async () => result.current.startFortuneStream({}));
+  await waitFor(() => expect(save).toHaveBeenCalledWith('One full answer.'));
+  expect(result.current.streamingText).toBe('One full answer.');
+  expect(result.current.streamLoading).toBe(false);
+});

@@ -34,3 +34,7 @@
   .arc-home-themes .swiper-container{width:calc(100vw - 32px);padding-inline:0}
   .arc-home-themes .swiper{width:100%}
 }
+
+.arc-or {display:flex;align-items:center;gap:14px;color:#675873;margin:14px auto;font:italic 18px Georgia}
+.arc-or::before,.arc-or::after {content:"";width:52px;height:1px;background:#7964884a}
+.floating-prompt-modal:focus {outline:none}

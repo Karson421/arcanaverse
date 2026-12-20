@@ -1,3 +1,4 @@
+import { cardNote } from '../../utils/cardNote';
 import Card from '../../components/Card/Card';
 import './FortunePage.css';
 import { useNavigate } from 'react-router-dom';
@@ -72,7 +73,7 @@ const SelectedCardsDisplay = ({ cards }) => {
             frontImage={card.imageSource || '/defaultFrontCard.png'}
             isShowFront={true}
             name={card.name}
-            description={card.description}
+            description={cardNote(card)}
           />
         </div>
       ))}
@@ -102,10 +103,18 @@ const CardsDisplay = ({
 }) => {
   return (
     <div className="card-container">
-      {cards.map((card) => (
-        <div
+      {cards.map((card, i) => (
+        <button
+          type="button"
           key={card.id}
           className="card-wrapper"
+          aria-label={
+            selectedCardsID.includes(card.id)
+              ? card.name
+              : 'Draw card ' + (i + 1)
+          }
+          aria-pressed={selectedCardsID.includes(card.id)}
+          disabled={isCardDisabled(card.id)}
           onClick={() => onCardSelect(card.id)}
         >
           <Card
@@ -114,10 +123,10 @@ const CardsDisplay = ({
             disabled={isCardDisabled(card.id)}
             isShowFront={selectedCardsID.includes(card.id)}
             name={card.name}
-            description={card.description}
+            description={cardNote(card)}
             cardNumber={selectedCardsID.indexOf(card.id) + 1}
           />
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -144,7 +153,6 @@ CardsDisplay.propTypes = {
  */
 const SelectionDisplay = ({
   cards,
-  error,
   errorMessage,
   selectedCardsID,
   handleCardSelect,
@@ -159,14 +167,7 @@ const SelectionDisplay = ({
 
   return (
     <div className="selection-container">
-      <h1 className="selection-title">Select Three Cards for your Reading</h1>
-
-      {error && (
-        <ErrorMessage
-          message="Could not fetch cards from server. Using demo cards instead."
-          type="warning"
-        />
-      )}
+      <h1 className="selection-title">Choose three cards</h1>
 
       {errorMessage && <ErrorMessage message={errorMessage} type="error" />}
 
@@ -177,7 +178,7 @@ const SelectionDisplay = ({
         selectedCardsID={selectedCardsID}
       />
 
-      <div className="action-container">
+      <div className="action-container" aria-live="polite">
         {selectedCardsID.length === 3 ? (
           <Button
             text="See Your Reading"
@@ -190,7 +191,10 @@ const SelectionDisplay = ({
           />
         ) : (
           <div className="cards-remaining">
-            <span>{3 - selectedCardsID.length} cards remaining</span>
+            <span>
+              {3 - selectedCardsID.length}{' '}
+              {selectedCardsID.length === 2 ? 'card' : 'cards'} remaining
+            </span>
           </div>
         )}
       </div>
@@ -207,7 +211,6 @@ SelectionDisplay.propTypes = {
       imageSource: PropTypes.string,
     }),
   ).isRequired,
-  error: PropTypes.object,
   errorMessage: PropTypes.string,
   selectedCardsID: PropTypes.arrayOf(
     PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
@@ -328,7 +331,7 @@ const FortunePage = () => {
   } = useContext(AppContext);
 
   // Use custom hooks for cards and selection
-  const { cards, isLoading, error, fetchCards } = useFetchTarotCards(5);
+  const { cards, status, retry } = useFetchTarotCards(5);
   const { selectedCardsID, handleCardSelect, isCardDisabled, resetSelection } =
     useCardSelection(3);
 
@@ -374,8 +377,8 @@ const FortunePage = () => {
 
     console.log('Read button clicked - processing reading request');
 
-    if (!selectedCardsID?.length) {
-      setErrorMessage('Choose at least one card to begin.');
+    if (selectedCardsID.length !== 3) {
+      setErrorMessage('Choose three cards to begin.');
       setIsSubmitting(false);
       return;
     }
@@ -447,9 +450,6 @@ const FortunePage = () => {
     setShowResults(false);
     setErrorMessage(null);
 
-    // Get new cards
-    fetchCards();
-
     // Navigate back to landing page
     navigate('/');
   }, [
@@ -457,7 +457,6 @@ const FortunePage = () => {
     clearReadingResult,
     saveUserChosenCards,
     resetSelection,
-    fetchCards,
     navigate,
     cleanupStream,
   ]);
@@ -470,7 +469,26 @@ const FortunePage = () => {
   }, [cleanupStream]);
 
   // Show loading animation when fetching cards or submitting reading request
-  if (isLoading || (isSubmitting && !showResults)) {
+  if (status === 'failed') {
+    return (
+      <div className="selection-container">
+        <div className="reading-error" role="alert">
+          <h1 className="reading-error-title">The cards couldn’t load</h1>
+          <p className="reading-error-text">
+            Check your connection and try again. Your question is saved here.
+          </p>
+          <button
+            type="button"
+            className="reading-retry-button"
+            onClick={retry}
+          >
+            Reload cards
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (status === 'loading' || (isSubmitting && !showResults)) {
     return (
       <div className="selection-container">
         <LoadingAnimation />
@@ -496,7 +514,6 @@ const FortunePage = () => {
   return (
     <SelectionDisplay
       cards={cards}
-      error={error}
       errorMessage={errorMessage || streamError}
       selectedCardsID={selectedCardsID}
       handleCardSelect={handleCardSelect}

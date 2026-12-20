@@ -38,6 +38,8 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   const [passwordErrorMsg, setPasswordErrorMsg] = useState(null);
 
   const navigate = useNavigate();
+  const guest =
+    import.meta.env.DEV || import.meta.env.VITE_GUEST_LOGIN === 'true';
 
   // While Firebase is trying to load the existing session, this shows a loading message.
   if (loginLoading) {
@@ -49,6 +51,7 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   }
 
   async function handleSignIn(loginFunction, ...params) {
+    if (loginLoading) return;
     setEmailSignInError(null);
     setGoogleSignInError(null);
     try {
@@ -88,7 +91,6 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
       // login
       login(loginResponse.data.user);
     } catch (error) {
-      console.error(error);
       const errorCause = error.cause || params[params.length - 1]?.cause;
       if (errorCause === 'sign_in_with_google') {
         const messages = {
@@ -110,7 +112,7 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
             error.response?.status === 401 ||
             error.code === 'auth/invalid-credential'
               ? 'Check your email and password and try again.'
-              : error.message,
+              : 'Sign-in is unavailable right now. Please try again.',
         });
         setGoogleSignInError();
       }
@@ -122,10 +124,16 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
 
   return (
     <FormContainer withBackground={false}>
-      <FormTitle title="Login" subtitle="Please enter your credentials" />
+      <FormTitle
+        title={guest ? 'ArcanaVerse' : 'Login'}
+        subtitle={
+          guest
+            ? 'Ask a question, draw three cards and explore your reading.'
+            : 'Sign in to continue.'
+        }
+      />
       <div className="arc-account-fields">
-        {(import.meta.env.DEV ||
-          import.meta.env.VITE_GUEST_LOGIN === 'true') && (
+        {guest && (
           <div className="arc-demo-access">
             <button
               type="button"
@@ -140,13 +148,21 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
             >
               Use the demo account <span aria-hidden="true">↗</span>
             </button>
-            <small>showcase@example.com · arcana-showcase-demo</small>
+            <small>
+              No sign-up needed. Use sample details and a fictional question.
+            </small>
           </div>
         )}
-        {Email()}
-        {Password()}
         {ErrorMessage(emailSignInError)}
-        {SignInButton()}
+        {guest && !auth ? (
+          <details className="arc-demo-manual">
+            <summary>Sign in with demo credentials</summary>
+            <small>showcase@example.com · arcana-showcase-demo</small>
+            {credentials()}
+          </details>
+        ) : (
+          credentials()
+        )}
         {auth && (
           <>
             <AuthDivider />
@@ -154,16 +170,30 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
             {SignInWithGoogleButton()}
           </>
         )}
-        {!auth && (
-          <div className="arc-account-divider" aria-hidden="true">
-            <span>New to ArcanaVerse?</span>
-          </div>
-        )}
         {IDontHaveAnAccountButton()}
       </div>
     </FormContainer>
   );
 
+  function credentials() {
+    return (
+      <form
+        className="arc-credentials"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSignIn(logInWithEmailAndPassword, email, password, {
+            cause: 'sign_in_with_email',
+          });
+        }}
+      >
+        {Email()}
+        {Password()}
+        <button className="arc-login-submit" type="submit">
+          Sign in
+        </button>
+      </form>
+    );
+  }
   function Email() {
     return (
       <div>
@@ -233,22 +263,6 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
     );
   }
 
-  function SignInButton() {
-    return (
-      <Button
-        name="login-button"
-        text="Sign in"
-        onClick={async () =>
-          handleSignIn(logInWithEmailAndPassword, email, password, {
-            cause: 'sign_in_with_email',
-          })
-        }
-        size="lg"
-        color="red"
-      />
-    );
-  }
-
   function SignInWithGoogleButton() {
     return (
       <Button
@@ -265,7 +279,7 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   function IDontHaveAnAccountButton() {
     return (
       <Button
-        text="I don't have an account"
+        text={auth ? "I don't have an account" : 'Sign up options'}
         size="lg"
         color="transparent"
         onClick={() => navigate('/sign-up')}

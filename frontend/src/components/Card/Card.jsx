@@ -1,7 +1,12 @@
 import './Card.css';
 import PropTypes from 'prop-types';
-import React, { useState } from 'react';
+import React from 'react';
 
+function showFallback(event) {
+  const image = event.currentTarget;
+  if (image.getAttribute('src') !== '/defaultBackCard.png')
+    image.src = '/defaultBackCard.png';
+}
 const Card = ({
   frontImage,
   backImage,
@@ -11,28 +16,22 @@ const Card = ({
   isShowFront,
   cardNumber,
 }) => {
-  const [isNumberShow, setIsNumberShow] = useState(false);
   return (
     <div
       className={`tarot-card ${isShowFront ? 'flipped' : ''} ${disabled ? 'disabled' : ''} ${isShowFront ? 'no-flip-back' : ''}`}
-      onTransitionEnd={() => {
-        if (isShowFront) {
-          setIsNumberShow(true);
-        }
-      }}
     >
       <div className="tarot-card-inner">
         <div className="tarot-card-back">
-          <img src={backImage} alt="Tarot Card Back" />
+          <img onError={showFallback} src={backImage} alt="Tarot Card Back" />
         </div>
         <div className="tarot-card-front">
-          <img src={frontImage} alt="Tarot Card Front" />
+          <img onError={showFallback} src={frontImage} alt="Tarot Card Front" />
           <div className="tarot-card-description">
             <h3>{name}</h3>
             <p>{description}</p>
           </div>
         </div>
-        {isNumberShow && cardNumber != undefined && (
+        {isShowFront && cardNumber != null && (
           <div className="card-number">{cardNumber}</div>
         )}
       </div>
@@ -47,7 +46,7 @@ Card.propTypes = {
   description: PropTypes.string,
   name: PropTypes.string,
   isShowFront: PropTypes.bool,
-  cardNumber: PropTypes.string,
+  cardNumber: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
 };
 
 Card.defaultProps = {

@@ -1,28 +1,57 @@
+import { useContext, useEffect, useState } from 'react';
+import { AppContext } from '$/context/AppContextProvider';
+import { API_CONFIG } from '$/constants/config';
+import apiClient from '$/utils/apiClient';
+import { Link } from 'react-router-dom';
 import UserDetailsForm from '$/components/UserDetailsForm';
-import FormTitle from '$/components/FormTitle';
-import FormContainer from '$/components/FormContainer';
 import { SEO_TITLE } from '$/constants/seo';
+import '../../components/LoginForm/AccountForms.css';
 
-function UserInfoInputPage() {
-  const HEADER_TITLE = 'Your Fortune Profile';
-  const HEADER_SUBTITLE = 'To tailor your fortune just for you.';
+export default function UserInfoInputPage() {
+  const { userProfile, setUserProfile } = useContext(AppContext);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  // A new tab shares the login cookie but starts with empty session storage.
+  useEffect(() => {
+    if (userProfile?.id) return;
+    const controller = new AbortController();
+    apiClient
+      .get(API_CONFIG.ENDPOINTS.USER_ME, { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (data?.id) setUserProfile(data);
+        else setFailed(true);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [userProfile?.id, setUserProfile, attempt]);
+
   return (
-    <div className="bg-gradient-to-br from-yellow-100 via-pink-100 to-green-100 rounded-2xl border-2 border-white py-5 px-2 sm:py-12 sm:px-6 lg:px-8 font-sans">
-      <div className="w-full max-w-screen-xl mx-auto">
-        <div className="bg-white bg-opacity-90 backdrop-blur-md rounded-2xl shadow-xl p-4 sm:p-10 lg:p-16 w-full">
-          <title>{SEO_TITLE.PROFILE}</title>
-          <FormContainer>
-            <FormTitle
-              className="text-center text-purple-600 mb-10"
-              title={HEADER_TITLE}
-              subtitle={HEADER_SUBTITLE}
-            />
-            <UserDetailsForm />
-          </FormContainer>
+    <main className="arc-profile">
+      <title>{SEO_TITLE.PROFILE}</title>
+      <Link to="/home">← Back to readings</Link>
+      <h1>Your fortune profile</h1>
+      {userProfile?.id ? (
+        <UserDetailsForm />
+      ) : failed ? (
+        <div role="alert">
+          <p>We couldn’t load your profile.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            Try again
+          </button>
         </div>
-      </div>
-    </div>
+      ) : (
+        <p role="status">Loading your profile…</p>
+      )}
+    </main>
   );
 }
-
-export default UserInfoInputPage;

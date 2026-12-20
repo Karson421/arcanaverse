@@ -1,7 +1,7 @@
 import { Button, Fieldset, TextField, SelectList } from 'gestalt';
-import { DatePicker } from 'gestalt-datepicker';
+
 import { useState, useContext, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '$/utils/apiClient';
 import PropTypes from 'prop-types';
 
 import NationalityInputBox from '$/components/NationalityInputBox';
@@ -26,23 +26,24 @@ function UserDetailsForm() {
 
   const [FNErrorMessage, setFNErrorMessage] = useState('');
   const [DOBErrorMessage, setDOBErrorMessage] = useState('');
-  const [nationalityErrorMessage, setNationalityErrorMessage] = useState('');
+  const [residenceErrorMessage, setResidenceErrorMessage] = useState('');
   const [POBErrorMessage, setPOBErrorMessage] = useState('');
 
   const [FNValue, setFNValue] = useState('');
   const [DOBValue, setDOBValue] = useState('');
   const [genderValue, setGenderValue] = useState(null);
-  const [nationalityValue, setNationalityValue] = useState(null);
+  const [residenceValue, setResidenceValue] = useState(null);
   const [POBValue, setPOBValue] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [requestErrorMessage, setRequestErrorMessage] = useState('');
 
   const navigate = useNavigate();
 
   useEffect(() => {
     setFNValue(userProfile?.displayName ?? '');
-    setDOBValue(userProfile?.dateOfBirth ?? '');
+    setDOBValue(userProfile?.dateOfBirth?.slice(0, 10) ?? '');
     setGenderValue(userProfile?.gender?.toString() ?? null);
-    setNationalityValue(
+    setResidenceValue(
       COUNTRY_LIST.find(
         ({ label }) => label === userProfile?.residenceCountry,
       ) || null,
@@ -56,89 +57,59 @@ function UserDetailsForm() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!FNValue) {
-      setFNErrorMessage('This field is required');
-    } else if (FNValue.length < 6) {
-      setFNErrorMessage('Your name must be at least 6 characters');
+    if (saving) return;
+    const name = FNValue.trim();
+    setFNErrorMessage(name ? '' : 'Enter your name.');
+    setDOBErrorMessage(DOBValue ? '' : 'Select your date of birth.');
+    setResidenceErrorMessage(
+      residenceValue ? '' : 'Choose a country from the list.',
+    );
+    setPOBErrorMessage(POBValue ? '' : 'Choose a country from the list.');
+    setRequestErrorMessage(
+      genderValue == null || genderValue === '' ? 'Choose a gender.' : '',
+    );
+    if (
+      !name ||
+      !DOBValue ||
+      !residenceValue ||
+      !POBValue ||
+      genderValue == null ||
+      genderValue === ''
+    )
       return;
-    } else {
-      setFNErrorMessage('');
-    }
-
-    if (!DOBValue) {
-      setDOBErrorMessage('This field is required');
-    } else {
-      setDOBErrorMessage('');
-    }
-
-    if (!nationalityValue) {
-      setNationalityErrorMessage('This field is required');
-    } else {
-      setNationalityErrorMessage('');
-    }
-
-    if (!POBValue) {
-      setPOBErrorMessage('This field is required');
-    } else {
-      setPOBErrorMessage('');
-    }
-
-    const requestBody = {
-      email: userProfile?.email,
-      displayName: FNValue,
-      dateOfBirth: DOBValue,
-      gender: genderValue,
-      residenceCountry: nationalityValue.label,
-      bornCountry: POBValue.label,
-    };
-    console.log({ requestBody });
-
-    if (!FNValue || !DOBValue || !nationalityValue || !POBValue) {
-      return;
-    }
-
-    try {
-      await putUserRequest(requestBody);
-      // Update context so form remains prefilled
-      setUserProfile({
-        ...userProfile,
-        displayName: FNValue,
-        dateOfBirth: DOBValue,
-        gender: parseInt(genderValue, 10),
-        residenceCountry: nationalityValue.label,
-        bornCountry: POBValue.label,
-      });
-      navigate('/');
-    } catch (error) {
-      console.error('Error putting user request:', error);
+    if (!userProfile?.id) {
       setRequestErrorMessage(
-        'An error occurred while updating your profile. Please try again later.',
+        'Your session is missing. Return to the home page and sign in again.',
       );
       return;
     }
-  }
-
-  async function putUserRequest(requestBody) {
-    const USER_PUT_URL = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.USER}${
-      userProfile?.id ? `/${userProfile.id}` : ''
-    }`;
-    const response = await axios.put(USER_PUT_URL, {
-      ...requestBody,
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: '*/*',
-        'Access-Control-Allow-Origin': '*',
-      },
-      withCredentials: true,
-    });
-    if (response.status !== 200 && response.status !== 204) {
-      throw new Error('Error calling the "put user" endpoint');
+    const requestBody = {
+      email: userProfile.email,
+      displayName: name,
+      dateOfBirth: DOBValue + 'T00:00:00Z',
+      gender: Number(genderValue),
+      residenceCountry: residenceValue.label,
+      bornCountry: POBValue.label,
+    };
+    setSaving(true);
+    try {
+      await apiClient.put(
+        API_CONFIG.ENDPOINTS.USER + '/' + userProfile.id,
+        requestBody,
+      );
+      setUserProfile({ ...userProfile, ...requestBody });
+      navigate('/home');
+    } catch {
+      setRequestErrorMessage(
+        'Your changes couldn’t be saved. Please try again.',
+      );
+    } finally {
+      setSaving(false);
     }
   }
 
   function handleNameChange(event) {
     const { value } = event;
-    console.log(event);
 
     if (value.length > 50) {
       setFNErrorMessage('Name should not exceed 50 characters');
@@ -147,16 +118,6 @@ function UserDetailsForm() {
       setFNErrorMessage('');
     }
     setFNValue(value);
-  }
-
-  function handleDateChange({ value }) {
-    if (!value || !(value instanceof Date)) {
-      setDOBErrorMessage('Invalid date');
-      return;
-    }
-    //  iso 8601 format
-    setDOBValue(value.toISOString());
-    setDOBErrorMessage('');
   }
 
   function handleGenderChange({ value }) {
@@ -217,16 +178,23 @@ function UserDetailsForm() {
   /* A date picker for the date of birth */
   function DateOfBirth() {
     return (
-      <DatePicker
-        id="DOB"
-        label="Date of Birth"
-        placeholder="DD/MM/YYYY"
-        onChange={handleDateChange}
-        maxDate={new Date()}
-        errorMessage={DOBErrorMessage}
-        value={DOBValue}
-        selectLists={['month', 'year']}
-      />
+      <label className="arc-birth">
+        Date of birth
+        <input
+          type="date"
+          name="birthday"
+          value={DOBValue}
+          required
+          max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 10)}
+          onChange={(event) => {
+            setDOBValue(event.target.value);
+            setDOBErrorMessage('');
+          }}
+        />
+        {DOBErrorMessage && <span role="alert">{DOBErrorMessage}</span>}
+      </label>
     );
   }
 
@@ -251,14 +219,14 @@ function UserDetailsForm() {
   function PlaceOfBirth() {
     return (
       <NationalityInputBox
-        id="nationality"
-        name="nationality"
-        label="The Country You Are Born In"
+        id="birth-country"
+        name="birth-country"
+        label="Country of birth"
         placeholder="Please type and select"
-        selected={nationalityValue}
-        setSelected={setNationalityValue}
-        errorMessage={nationalityErrorMessage}
-        setErrorMessage={setNationalityErrorMessage}
+        selected={POBValue}
+        setSelected={setPOBValue}
+        errorMessage={POBErrorMessage}
+        setErrorMessage={setPOBErrorMessage}
       />
     );
   }
@@ -268,12 +236,12 @@ function UserDetailsForm() {
       <NationalityInputBox
         id="residency"
         name="residency"
-        label="The Country You Are Residing In"
+        label="Country of residence"
         placeholder="Please type and select"
-        selected={POBValue}
-        setSelected={setPOBValue}
-        errorMessage={POBErrorMessage}
-        setErrorMessage={setPOBErrorMessage}
+        selected={residenceValue}
+        setSelected={setResidenceValue}
+        errorMessage={residenceErrorMessage}
+        setErrorMessage={setResidenceErrorMessage}
       />
     );
   }
@@ -291,7 +259,8 @@ function UserDetailsForm() {
   function ProceedButton() {
     return (
       <Button
-        text="Save and Continue"
+        text={saving ? 'Saving…' : 'Save and continue'}
+        disabled={saving}
         type="submit"
         name="edit-button"
         size="lg"

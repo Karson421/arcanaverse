@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { isCancel } from 'axios';
 import { API_CONFIG } from '../constants/config';
 
 // Create a configured instance of axios
@@ -46,6 +46,7 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error) => {
+    if (isCancel(error)) return Promise.reject(error);
     if (error.response) {
       console.error(
         `API Error ${error.response.status} for ${error.config?.url}:`,
@@ -123,35 +124,14 @@ export const tarotCardService = {
    * @param {number} limit - Number of cards to fetch
    * @returns {Promise<Array>} - Array of card objects
    */
-  fetchRandomCards: (limit = 5) => {
-    return apiClient
-      .get(API_CONFIG.ENDPOINTS.RANDOM_CARDS + `?limit=${limit}`)
-      .then((response) => response.data)
-      .catch((error) => {
-        console.error('Error fetching random cards:', error);
-        // Return fallback cards in case of error
-        return [
-          {
-            id: 3,
-            name: 'The High Priestess',
-            imageSource:
-              'https://tarot-card-images-all.s3.ap-southeast-2.amazonaws.com/Minor_Major/4.%20The%20High%20Priestess%20(II).png',
-          },
-          {
-            id: 4,
-            name: 'The Empress',
-            imageSource:
-              'https://tarot-card-images-all.s3.ap-southeast-2.amazonaws.com/Minor_Major/4.%20The%20Empress%20(III).png',
-          },
-          {
-            id: 5,
-            name: 'The Emperor',
-            imageSource:
-              'https://tarot-card-images-all.s3.ap-southeast-2.amazonaws.com/Minor_Major/4.%20The%20Hierophant%20(V).png',
-          },
-        ];
-      });
-  },
+  fetchRandomCards: (limit = 5, signal) =>
+    apiClient
+      .get(API_CONFIG.ENDPOINTS.RANDOM_CARDS, {
+        params: { limit },
+        signal,
+        timeout: 15000,
+      })
+      .then((response) => response.data),
 
   /**
    * Get a reading interpretation based on selected cards (non-streaming)
