@@ -1,6 +1,6 @@
 // For actual use with theme prop from AppContext, replace ThemeCardPlaceholder with proper image.
 import PropTypes from 'prop-types';
-import themeCardPlaceholder from '../../assets/ThemeCardPlaceholder.png';
+import themeCardPlaceholder from '../../assets/ThemeCardPlaceholder.webp';
 import { useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 import { AppContext } from '../../context/AppContextProvider';

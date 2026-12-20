@@ -38,36 +38,19 @@ body {
   user-select: none;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-image: url('/assets/Background_Cloud.png');
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: #ffffff;
-  }
+:root {
+  color: #213547;
+  background: #fff url('/assets/cloud.webp') center / cover no-repeat fixed;
+}
 
-  a:hover {
-    color: #747bff;
+@media (max-aspect-ratio: 3/5) and (max-width: 960px) {
+  :root {
+    background-image: url('/assets/cloud-portrait.webp');
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #213547;
-    background-image: url('/assets/Background_Cloud.png');
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: #ffffff;
-  }
-
-  a:hover {
-    color: #747bff;
-  }
+a:hover {
+  color: #747bff;
 }
 
 /* Hack to fix height inconsistent of Gestalt input box */
