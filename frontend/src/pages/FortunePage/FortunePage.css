@@ -619,3 +619,27 @@
   font-size: 1.2rem;
   margin-top: 1rem;
 }
+
+.spread-counter,.reading-prelude {color:#38243f;text-align:center}
+.spread-counter {font:500 15px/1.5 system-ui}
+.spread-counter span {display:flex;justify-content:center;gap:14px;margin:0 0 10px}
+.spread-counter i {font:22px Georgia;color:#94795780;transition:transform .45s,color .35s}
+.spread-counter .lit {color:#633373;transform:scale(1.3)}
+.reading-prelude {box-sizing:border-box;width:min(100%,640px);padding:23px clamp(16px,5vw,44px) 14px;background:linear-gradient(145deg,#fffdf7ef,#fff9efc9);border:1px solid #fffef8;border-radius:22px;box-shadow:0 16px 54px #53374210}
+.prelude-label {display:flex;align-items:center;justify-content:center;gap:10px;font:600 11px/1.5 system-ui;letter-spacing:.15em;text-transform:uppercase;color:#714967}
+.prelude-label span {font:21px Georgia;color:#ac7639}
+.prelude-note h2 {font:400 clamp(22px,4vw,31px)/1.2 Georgia;margin:15px 0 10px}
+.prelude-note p {font:400 17px/1.55 Georgia;max-width:48ch;margin:0 auto 10px;text-wrap:pretty}
+.prelude-pages {display:flex;justify-content:center;gap:6px}
+.prelude-pages button {width:44px;height:44px;border-radius:50%;font:15px Georgia;background:transparent;cursor:pointer;color:#634765}
+.prelude-pages button[aria-pressed=true] {background:#402847;color:#fff7ed}
+.reading-title:focus {outline:none}
+.results-container .interpretation-text {text-align:left;overflow-wrap:anywhere}
+.is-writing > :last-child::after {content:'✦';color:#9f683b;font-size:.8em;margin-left:.35em}
+@media(prefers-reduced-motion:no-preference){
+  .prelude-label span,.is-writing > :last-child::after {animation:readingLight 1.8s ease-in-out infinite alternate}
+  .prelude-note {animation:readingNote .4s ease-out}
+  @keyframes readingLight {from{opacity:.4;transform:rotate(0deg)}to{opacity:1;transform:rotate(90deg)}}
+  @keyframes readingNote {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-motion:reduce){.selection-container .tarot-card-inner {transition:none}}

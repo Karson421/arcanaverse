@@ -19,6 +19,13 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration["GEMINI_API_KEY"]))
+{
+    var googleKeyFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        ".config", "portfolio", "gemini.key");
+    if (File.Exists(googleKeyFile)) builder.Configuration["GEMINI_API_KEY"] = File.ReadAllText(googleKeyFile).Trim();
+}
+
 // Local development only. Never include provider credentials in client builds.
 if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration["OPENCODE_API_KEY"]))
 {
@@ -151,6 +158,8 @@ builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<IThemeService, ThemeService>();
 builder.Services.AddScoped<IFortuneService, FortuneService>();
 builder.Services.AddScoped<IDailyFortuneService, DailyFortuneService>();
+builder.Services.AddHttpClient("model-stream");
+builder.Services.AddSingleton<Showcase.ModelStream>();
 builder.Services.AddSingleton<IOpenAIClient, OpenAIClient>();
 
 // Register Firebase Auth Service
@@ -320,7 +329,7 @@ if (!app.Environment.IsDevelopment())
         if (HttpMethods.IsPost(ctx.Request.Method) && path.StartsWithSegments("/api/v1/Fortunes"))
         {
             if (ctx.User.Identity?.IsAuthenticated != true) {ctx.Response.StatusCode=401; return;}
-            if (string.IsNullOrWhiteSpace(app.Configuration["OPENCODE_API_KEY"]) &&
+            if (!Showcase.ModelStream.HasGoogle(app.Configuration) && string.IsNullOrWhiteSpace(app.Configuration["OPENCODE_API_KEY"]) &&
                 string.IsNullOrWhiteSpace(app.Configuration["ExternalServices:OpenAI:ApiKey"]))
             {
                 ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;

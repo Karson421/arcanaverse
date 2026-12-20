@@ -8,7 +8,7 @@ namespace Api.Services.Interfaces
 {
     public interface IFortuneService
     {
-        Task<FortuneDto> GenerateFortuneAsync(CreateFortuneRequest request);
+        Task<FortuneDto> GenerateFortuneAsync(CreateFortuneRequest request, CancellationToken token = default);
         IAsyncEnumerable<string> GenerateFortuneStreamAsync(
             CreateFortuneRequest request,
             CancellationToken cancellationToken = default

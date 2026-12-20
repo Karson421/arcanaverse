@@ -1,15 +1,7 @@
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
+namespace Api.Services.Interfaces;
 
-namespace Api.Services.Interfaces
+public interface IOpenAIClient
 {
-    public interface IOpenAIClient
-    {
-        Task<string> GenerateTextAsync(string prompt);
-        IAsyncEnumerable<string> GenerateTextStreamAsync(
-            string prompt,
-            CancellationToken cancellationToken = default
-        );
-    }
+    IAsyncEnumerable<string> GenerateTextStreamAsync(string generalPrompt, string originalPrompt,
+        CancellationToken cancellationToken = default);
 }

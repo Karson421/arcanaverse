@@ -16,7 +16,7 @@ namespace Api.Models.Requests
             //Change selected cards validation accordingly.
             bool hasValidCards = CardIds != null && CardIds.Length >= 1 && CardIds.Length <= 3;
 
-            return (isThemeBased || isQuestionBased) && hasValidCards;
+            return (Question?.Length ?? 0) <= 2000 && (isThemeBased || isQuestionBased) && hasValidCards && CardIds!.Distinct().Count() == CardIds!.Length;
         }
     }
 }

@@ -3,16 +3,10 @@ import Card from '../../components/Card/Card';
 import './FortunePage.css';
 import { useNavigate } from 'react-router-dom';
 import { Button, Box } from 'gestalt';
-import React, {
-  useState,
-  useContext,
-  useCallback,
-  useEffect,
-  useRef,
-} from 'react';
+import React, { useState, useContext, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import LoadingAnimation from '../../components/LoadingAnimation/LoadingAnimation';
-import ErrorMessage from '../../components/ErrorMessage';
+import ReadingPrelude from './ReadingPrelude';
 import { AppContext } from '../../context/AppContextProvider';
 import useCardSelection from '../../hooks/useCardSelection';
 import useFetchTarotCards from '../../hooks/useFetchTarotCards';
@@ -21,15 +15,45 @@ import { markdownToHtml, createMarkup } from '../../utils/markdownUtils';
 /**
  * Displays reading interpretation with markdown formatting
  */
-const ReadingInterpretationDisplay = ({ readingText }) => {
+const ReadingInterpretationDisplay = ({ readingText, active }) => {
+  // Catch up in a short burst even when a proxy delivers the whole answer at once.
+  const [length, setLength] = useState(0);
+  const latest = useRef(readingText.length);
+  const lengthRef = useRef(0);
+  const timer = useRef(null);
+  useEffect(() => {
+    latest.current = readingText.length;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setLength(readingText.length);
+      return;
+    }
+    if (timer.current) return;
+    function tick() {
+      const gap = latest.current - lengthRef.current;
+      lengthRef.current =
+        gap <= 8 ? latest.current : lengthRef.current + Math.ceil(gap / 4);
+      setLength(lengthRef.current);
+      timer.current =
+        lengthRef.current < latest.current ? setTimeout(tick, 32) : null;
+    }
+    tick();
+  }, [readingText]);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      timer.current = null;
+    },
+    [],
+  );
+  const visible = readingText.slice(0, length).replace(/[\uD800-\uDBFF]$/, '');
   // Convert markdown text to HTML
-  const htmlContent = markdownToHtml(readingText);
+  const htmlContent = markdownToHtml(visible);
 
   return (
     <div className="interpretation-box">
       <h2 className="interpretation-title">✦ Interpretation ✦</h2>
       <div
-        className="interpretation-text markdown-content"
+        className={`interpretation-text markdown-content ${active || length < readingText.length ? 'is-writing' : ''}`}
         dangerouslySetInnerHTML={createMarkup(htmlContent)}
       />
     </div>
@@ -38,6 +62,7 @@ const ReadingInterpretationDisplay = ({ readingText }) => {
 
 ReadingInterpretationDisplay.propTypes = {
   readingText: PropTypes.string.isRequired,
+  active: PropTypes.bool,
 };
 
 /**
@@ -70,6 +95,7 @@ const SelectedCardsDisplay = ({ cards }) => {
       {cards?.map((card) => (
         <div key={card.id}>
           <Card
+            backImage="/defaultBackCard.png"
             frontImage={card.imageSource || '/defaultFrontCard.png'}
             isShowFront={true}
             name={card.name}
@@ -95,163 +121,96 @@ SelectedCardsDisplay.propTypes = {
 /**
  * Displays the card selection interface
  */
-const CardsDisplay = ({
-  cards,
-  onCardSelect,
-  isCardDisabled,
-  selectedCardsID,
-}) => {
-  return (
-    <div className="card-container">
-      {cards.map((card, i) => (
-        <button
-          type="button"
-          key={card.id}
-          className="card-wrapper"
-          aria-label={
-            selectedCardsID.includes(card.id)
-              ? card.name
-              : 'Draw card ' + (i + 1)
-          }
-          aria-pressed={selectedCardsID.includes(card.id)}
-          disabled={isCardDisabled(card.id)}
-          onClick={() => onCardSelect(card.id)}
-        >
-          <Card
-            backImage="https://tarot-card-images-all.s3.ap-southeast-2.amazonaws.com/TarotCardBackCard.png"
-            frontImage={card.imageSource || '/defaultFrontCard.png'}
-            disabled={isCardDisabled(card.id)}
-            isShowFront={selectedCardsID.includes(card.id)}
-            name={card.name}
-            description={cardNote(card)}
-            cardNumber={selectedCardsID.indexOf(card.id) + 1}
-          />
-        </button>
-      ))}
-    </div>
-  );
-};
-
-CardsDisplay.propTypes = {
-  cards: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-      name: PropTypes.string,
-      description: PropTypes.string,
-      imageSource: PropTypes.string,
-    }),
-  ).isRequired,
-  onCardSelect: PropTypes.func.isRequired,
-  isCardDisabled: PropTypes.func.isRequired,
-  selectedCardsID: PropTypes.arrayOf(
-    PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  ).isRequired,
-};
-
-/**
- * Card selection screen
- */
-const SelectionDisplay = ({
-  cards,
-  errorMessage,
-  selectedCardsID,
-  handleCardSelect,
-  isCardDisabled,
-  handleReadButton,
-}) => {
-  // Local click handler without event parameter
-  const onReadButtonClick = () => {
-    console.log('Read button clicked with selected cards:', selectedCardsID);
-    handleReadButton();
-  };
-
+// Positions are reveal controls. The API shuffled the deck once for this reading.
+function RevealSpread({ cards, selected, reveal }) {
   return (
     <div className="selection-container">
-      <h1 className="selection-title">Choose three cards</h1>
-
-      {errorMessage && <ErrorMessage message={errorMessage} type="error" />}
-
-      <CardsDisplay
-        cards={cards}
-        onCardSelect={handleCardSelect}
-        isCardDisabled={isCardDisabled}
-        selectedCardsID={selectedCardsID}
-      />
-
-      <div className="action-container" aria-live="polite">
-        {selectedCardsID.length === 3 ? (
-          <Button
-            text="See Your Reading"
-            name="edit-button"
-            color="blue"
-            onClick={onReadButtonClick}
-            size="lg"
-            accessibilityLabel="Get your tarot reading"
-            disabled={selectedCardsID.length !== 3}
-          />
-        ) : (
-          <div className="cards-remaining">
-            <span>
-              {3 - selectedCardsID.length}{' '}
-              {selectedCardsID.length === 2 ? 'card' : 'cards'} remaining
-            </span>
-          </div>
-        )}
+      <h1 className="selection-title">Reveal your three cards</h1>
+      <div className="card-container">
+        {cards.map((slot, index) => {
+          const order = selected.indexOf(slot.id);
+          const shown = order >= 0 ? cards[order] : null;
+          return (
+            <button
+              key={slot.id}
+              type="button"
+              className="card-wrapper"
+              disabled={!!shown || selected.length === 3}
+              aria-pressed={!!shown}
+              aria-label={shown ? shown.name : 'Reveal card ' + (index + 1)}
+              onClick={() => reveal(slot.id)}
+            >
+              <Card
+                backImage="/defaultBackCard.png"
+                frontImage={shown?.imageSource || '/defaultBackCard.png'}
+                isShowFront={!!shown}
+                name={shown?.name || ''}
+                description={shown ? cardNote(shown) : ''}
+                cardNumber={shown ? order + 1 : undefined}
+              />
+            </button>
+          );
+        })}
+      </div>
+      <div className="spread-counter" role="status">
+        <span aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <i key={i} className={selected.length > i ? 'lit' : ''}>
+              ✦
+            </i>
+          ))}
+        </span>
+        {
+          [
+            'Your spread is ready. Tap any card to begin.',
+            'Reveal the second card.',
+            'One last card.',
+            'Your spread',
+          ][selected.length]
+        }
       </div>
     </div>
   );
+}
+RevealSpread.propTypes = {
+  cards: PropTypes.array.isRequired,
+  selected: PropTypes.array.isRequired,
+  reveal: PropTypes.func.isRequired,
 };
 
-SelectionDisplay.propTypes = {
-  cards: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-      name: PropTypes.string,
-      description: PropTypes.string,
-      imageSource: PropTypes.string,
-    }),
-  ).isRequired,
-  errorMessage: PropTypes.string,
-  selectedCardsID: PropTypes.arrayOf(
-    PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  ).isRequired,
-  handleCardSelect: PropTypes.func.isRequired,
-  isCardDisabled: PropTypes.func.isRequired,
-  handleReadButton: PropTypes.func.isRequired,
-};
-
-/**
- * Reading results screen
- */
 const ResultsDisplay = ({
   readingResult,
   userChosenCards,
   onNewReading,
   onRetry,
+  active,
   isLoading,
   error,
 }) => {
   const hasText = Boolean(readingResult && readingResult.trim());
   return (
     <div className="results-container">
-      <h1 className="reading-title"> Your ArcanaVerse Reading </h1>
+      <h1 tabIndex={-1} className="reading-title">
+        {' '}
+        Your ArcanaVerse Reading{' '}
+      </h1>
 
       <Box className="reading-subtitle-wrapper">
         <p className="reading-subtitle-text">
-          The cards have spoken. Here is your path forward.
+          {isLoading
+            ? 'Take a moment with your cards.'
+            : 'Three perspectives on your question.'}
         </p>
       </Box>
 
       <SelectedCardsDisplay cards={userChosenCards} />
 
-      {isLoading && (
-        <div className="reading-progress" role="status">
-          <LoadingAnimation text="Interpreting your three cards…" />
-        </div>
-      )}
-
+      {isLoading && <ReadingPrelude cards={userChosenCards} />}
       {!isLoading && hasText && (
-        <ReadingInterpretationDisplay readingText={readingResult} />
+        <ReadingInterpretationDisplay
+          active={active}
+          readingText={readingResult}
+        />
       )}
 
       {!isLoading && error && (
@@ -301,6 +260,7 @@ ResultsDisplay.propTypes = {
   ),
   onNewReading: PropTypes.func.isRequired,
   onRetry: PropTypes.func.isRequired,
+  active: PropTypes.bool,
   isLoading: PropTypes.bool,
   error: PropTypes.string,
 };
@@ -311,172 +271,112 @@ ResultsDisplay.propTypes = {
 const FortunePage = () => {
   const navigate = useNavigate();
   const [showResults, setShowResults] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(null);
-  const lastRequestRef = useRef(null);
-
-  // AppContext provides user theme, prompt, and methods to save/clear reading results
+  const request = useRef(null);
   const {
     saveUserChosenCards,
     userChosenTheme,
     userPrompt,
     clearReadingResult,
     clearQuestionAndTheme,
-    userChosenCards,
-    streamingText,
-    streamLoading: isStreamLoading,
+    streamLoading,
     streamError,
+    streamingText,
+    isStreaming,
     startFortuneStream,
     cleanupStream,
+    userChosenCards,
+    readingResult,
   } = useContext(AppContext);
-
-  // Use custom hooks for cards and selection
   const { cards, status, retry } = useFetchTarotCards(5);
-  const { selectedCardsID, handleCardSelect, isCardDisabled, resetSelection } =
-    useCardSelection(3);
-
-  /**
-   * Get details for selected cards
-   */
-  const getSelectedCardDetails = useCallback(
-    (selectedIds) => {
-      return selectedIds.map((id) => {
-        const card = cards.find((c) => c.id === id);
-        return card || { id };
-      });
-    },
-    [cards],
+  const { selectedCardsID, handleCardSelect } = useCardSelection(3);
+  const [restored] = useState(() =>
+    userChosenCards?.length === 3
+      ? { cards: userChosenCards, text: readingResult }
+      : null,
   );
+  const spread = restored?.cards ?? cards.slice(0, 3);
+  const [retrying, setRetrying] = useState(false);
+  const hasQuestion = Boolean(userPrompt?.trim() || userChosenTheme?.id);
 
-  /**
-   * Generate appropriate error message based on error response
-   */
-  const generateErrorMessage = useCallback((error) => {
-    let errorMsg = 'Unable to fetch your reading. Please try again later.';
-    if (error.response && error.response.data) {
-      if (error.response.data.includes('Failed to generate text from OpenAI')) {
-        errorMsg =
-          'The AI service is currently unavailable. Please try again later or contact support if the problem persists.';
-      } else {
-        errorMsg = `Server error: ${error.response.data}`;
-      }
-    }
-    return errorMsg;
-  }, []);
-
-  /**
-   * Handle reading button click
-   */
-  const handleReadButton = useCallback(async () => {
-    // Prevent multiple submissions
-    if (isSubmitting) return;
-
-    // Set submitting state
-    setIsSubmitting(true);
-    setErrorMessage(null);
-
-    console.log('Read button clicked - processing reading request');
-
-    if (selectedCardsID.length !== 3) {
-      setErrorMessage('Choose three cards to begin.');
-      setIsSubmitting(false);
+  useEffect(() => {
+    if (!hasQuestion || request.current || (!restored && status !== 'ready'))
       return;
-    }
-
-    try {
-      // Save the selected cards to context first (before streaming starts)
-      const selectedCardDetails = getSelectedCardDetails(selectedCardsID);
-      saveUserChosenCards(selectedCardDetails);
-
-      // Switch to results view immediately with loading state
-      setShowResults(true);
-
-      // Store current selection data for async callback
-      const currentCardIds = [...selectedCardsID];
-      const currentPrompt = userPrompt || '';
-      const currentTheme = userChosenTheme?.id || null;
-      const requestBody = {
-        cardIds: currentCardIds,
-        question: currentPrompt,
-        themeId: currentTheme,
-      };
-      lastRequestRef.current = requestBody;
-
-      startFortuneStream(requestBody);
-    } catch (error) {
-      // Handle error directly instead of using a hook
-      console.error('Error fetching reading result:', error);
-      setIsSubmitting(false);
-
-      // Generate appropriate error message
-      const errorMsg = generateErrorMessage(error);
-      setErrorMessage(errorMsg);
-
-      setShowResults(false);
-    }
+    request.current = {
+      cardIds: spread.map((card) => card.id),
+      question: userPrompt || '',
+      themeId: userChosenTheme?.id || null,
+    };
+    if (restored) return;
+    clearReadingResult();
+    saveUserChosenCards(spread);
+    startFortuneStream(request.current);
   }, [
-    isSubmitting,
-    selectedCardsID,
+    cards,
+    status,
+    restored,
+    spread,
     userPrompt,
     userChosenTheme,
-    getSelectedCardDetails,
-    saveUserChosenCards,
-    generateErrorMessage,
+    hasQuestion,
     startFortuneStream,
+    clearReadingResult,
+    saveUserChosenCards,
   ]);
 
-  const handleRetryReading = useCallback(() => {
-    if (!lastRequestRef.current) return;
-    setErrorMessage(null);
-    setShowResults(true);
-    startFortuneStream(lastRequestRef.current);
-  }, [startFortuneStream]);
+  useEffect(() => () => cleanupStream(), [cleanupStream]);
+  useEffect(() => {
+    if (selectedCardsID.length !== 3) return;
+    const delay = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+      .matches
+      ? 0
+      : 650;
+    const timer = setTimeout(() => setShowResults(true), delay);
+    return () => clearTimeout(timer);
+  }, [selectedCardsID.length]);
 
-  /**
-   * Reset all state for a new reading
-   */
-  const handleNewReading = useCallback(() => {
-    // Cleanup any active streams
+  useEffect(() => {
+    if (showResults || restored)
+      document.querySelector('.reading-title')?.focus();
+  }, [showResults, restored]);
+
+  function newReading() {
     cleanupStream();
-
-    // Reset context
     clearQuestionAndTheme();
     clearReadingResult();
     saveUserChosenCards(null);
+    navigate('/', { replace: true });
+  }
 
-    // Reset component state
-    resetSelection();
-    setIsSubmitting(false);
-    setShowResults(false);
-    setErrorMessage(null);
-
-    // Navigate back to landing page
-    navigate('/');
-  }, [
-    clearQuestionAndTheme,
-    clearReadingResult,
-    saveUserChosenCards,
-    resetSelection,
-    navigate,
-    cleanupStream,
-  ]);
-
-  // Clean up any streams on unmount
-  useEffect(() => {
-    return () => {
-      cleanupStream();
-    };
-  }, [cleanupStream]);
-
-  // Show loading animation when fetching cards or submitting reading request
-  if (status === 'failed') {
+  if (!hasQuestion)
+    return (
+      <div className="selection-container">
+        <NewReadingButton onClick={newReading} />
+      </div>
+    );
+  if (showResults || restored)
+    return (
+      <ResultsDisplay
+        readingResult={
+          restored && !retrying ? restored.text || '' : streamingText
+        }
+        userChosenCards={spread}
+        onNewReading={newReading}
+        onRetry={() => {
+          if (request.current) {
+            setRetrying(true);
+            startFortuneStream(request.current);
+          }
+        }}
+        active={isStreaming}
+        isLoading={streamLoading}
+        error={streamError}
+      />
+    );
+  if (status === 'failed')
     return (
       <div className="selection-container">
         <div className="reading-error" role="alert">
           <h1 className="reading-error-title">The cards couldn’t load</h1>
-          <p className="reading-error-text">
-            Check your connection and try again. Your question is saved here.
-          </p>
           <button
             type="button"
             className="reading-retry-button"
@@ -487,40 +387,18 @@ const FortunePage = () => {
         </div>
       </div>
     );
-  }
-  if (status === 'loading' || (isSubmitting && !showResults)) {
+  if (status === 'loading')
     return (
       <div className="selection-container">
         <LoadingAnimation />
       </div>
     );
-  }
-
-  // Show results after reading is complete
-  if (showResults) {
-    return (
-      <ResultsDisplay
-        readingResult={streamingText}
-        userChosenCards={userChosenCards}
-        onNewReading={handleNewReading}
-        onRetry={handleRetryReading}
-        isLoading={isStreamLoading}
-        error={streamError}
-      />
-    );
-  }
-
-  // Show card selection
   return (
-    <SelectionDisplay
+    <RevealSpread
       cards={cards}
-      errorMessage={errorMessage || streamError}
-      selectedCardsID={selectedCardsID}
-      handleCardSelect={handleCardSelect}
-      isCardDisabled={isCardDisabled}
-      handleReadButton={handleReadButton}
+      selected={selectedCardsID}
+      reveal={handleCardSelect}
     />
   );
 };
-
 export default FortunePage;

@@ -54,7 +54,7 @@ namespace Api.Controllers.V1
                     request.UserEmail = userEmail;
                 }
 
-                var fortune = await _fortuneService.GenerateFortuneAsync(request);
+                var fortune = await _fortuneService.GenerateFortuneAsync(request, HttpContext.RequestAborted);
                 return Ok(fortune);
             }
             catch (Exception)
@@ -79,6 +79,7 @@ namespace Api.Controllers.V1
 
             if (request == null)
             {
+                Response.StatusCode = 400;
                 await Response.WriteAsync("Request cannot be null", cancellationToken);
 
                 return;
@@ -86,6 +87,7 @@ namespace Api.Controllers.V1
 
             if (!request.IsValid())
             {
+                Response.StatusCode = 400;
                 await Response.WriteAsync(
                     "Request must include either a question or theme ID, and 1-3 cards",
                     cancellationToken
@@ -97,6 +99,7 @@ namespace Api.Controllers.V1
 
             if (string.IsNullOrEmpty(userEmail))
             {
+                Response.StatusCode = 401;
                 await Response.WriteAsync(
                     "User must be logged in to get a fortune reading",
                     cancellationToken
@@ -109,10 +112,10 @@ namespace Api.Controllers.V1
             }
 
             Response.ContentType = "text/event-stream";
-            Response.Headers["Cache-Control"] = "no-cache";
-            Response.Headers["Connection"] = "keep-alive";
+            Response.Headers["Cache-Control"] = "no-cache, no-transform";
             Response.Headers["X-Accel-Buffering"] = "no"; // Disable buffering for Nginx
 
+            await Response.StartAsync(cancellationToken);
             try
             {
                 // Create a StreamWriter that doesn't close the underlying stream when disposed
@@ -135,10 +138,10 @@ namespace Api.Controllers.V1
                     // Format as SSE with proper async methods
                     var payload = System.Text.Json.JsonSerializer.Serialize(new { content = chunk });
                     await writer.WriteAsync($"data: {payload}\n\n");
-                    await writer.FlushAsync();
                 }
+                await writer.WriteAsync("data: {\"type\":\"complete\"}\n\n");
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 // Just exit when canceled
                 return;
