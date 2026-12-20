@@ -17,7 +17,7 @@ function UserQuestionInput() {
 
   function submit(event) {
     event.preventDefault();
-    if (shuffling) return;
+    if (shuffling || shuffleTimer.current) return;
     const prompt = input.trim();
     const length = Array.from(prompt).length;
     const compactScript = /[぀-ヿ㐀-鿿]/u.test(prompt);
@@ -87,7 +87,7 @@ function UserQuestionInput() {
           }}
         />
         <div className="arc-prompt-actions">
-          <span>{input.length} / 280</span>
+          <span>{Array.from(input).length} / 280</span>
           <button type="submit">
             Draw cards <span aria-hidden="true">→</span>
           </button>

@@ -7,6 +7,7 @@ function FloatingPrompt({
   onDismiss,
   visible,
   shouldReduceMotion = true,
+  label,
   children,
 }) {
   const reducedMotion = useReducedMotion();
@@ -29,9 +30,13 @@ function FloatingPrompt({
     if (event.key !== 'Tab') return;
     const controls = [
       ...dialog.current.querySelectorAll(
-        'button:not(:disabled),input:not(:disabled),summary,a[href]',
+        'button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),summary,a[href]',
       ),
     ].filter((el) => el.getClientRects().length);
+    if (controls.length === 0) {
+      event.preventDefault();
+      return;
+    }
     const current = controls.indexOf(document.activeElement);
     if (
       current < 0 ||
@@ -44,14 +49,21 @@ function FloatingPrompt({
   return (
     <AnimatePresence>
       {visible && (
-        <div className="floating-prompt-container">
+        <div
+          className="floating-prompt-container"
+          onMouseDown={(event) => {
+            if (onDismiss && event.target === event.currentTarget) {
+              onDismiss();
+            }
+          }}
+        >
           <motion.div
             className="floating-prompt-modal"
             role="dialog"
             ref={dialog}
             tabIndex={-1}
             aria-modal="true"
-            aria-label={onDismiss ? 'Daily fortune' : 'Sign in'}
+            aria-label={label || (onDismiss ? 'Daily fortune' : 'Sign in')}
             onKeyDown={handleKey}
             initial={{
               y: animateEntrance ? 18 : 0,
@@ -61,6 +73,16 @@ function FloatingPrompt({
             exit={{ opacity: 0 }}
             transition={{ duration: reducedMotion ? 0 : 0.22 }}
           >
+            {onDismiss && (
+              <button
+                type="button"
+                className="floating-prompt-close"
+                aria-label="Close dialog"
+                onClick={onDismiss}
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            )}
             {children}
           </motion.div>
         </div>
@@ -73,6 +95,7 @@ FloatingPrompt.propTypes = {
   onDismiss: PropTypes.func,
   visible: PropTypes.bool.isRequired,
   shouldReduceMotion: PropTypes.bool,
+  label: PropTypes.string,
   children: PropTypes.node,
 };
 

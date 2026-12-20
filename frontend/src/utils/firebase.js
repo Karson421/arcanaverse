@@ -6,6 +6,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signOut,
 } from 'firebase/auth';
@@ -47,6 +48,8 @@ export async function registerWithEmailAndPassword(name, email, password) {
     password,
   );
   await updateProfile(credential.user, { displayName: name });
+  // The API only accepts verified email accounts, so send the link right away.
+  await sendEmailVerification(credential.user);
   return withToken(credential);
 }
 export async function sendPasswordReset(email) {

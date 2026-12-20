@@ -41,6 +41,39 @@ button {
   user-select: none;
 }
 
+/* Visible keyboard focus for plain buttons, links and form controls. */
+:where(
+    a,
+    button,
+    summary,
+    [role='button'],
+    input,
+    select,
+    textarea
+  ):focus-visible {
+  outline: 2px solid #5b3279;
+  outline-offset: 3px;
+}
+
+.arc-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #38243f;
+  color: #fff7e8;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.arc-home-link:hover {
+  background: #563665;
+  color: #fff;
+}
+
 :root {
   color: #213547;
   background: #fff url('/assets/cloud.webp') center / cover no-repeat fixed;

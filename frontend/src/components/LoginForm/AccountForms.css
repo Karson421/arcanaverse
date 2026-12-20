@@ -1,37 +1,249 @@
-.arc-account-fields { display: grid; width: 100%; max-width: 420px; gap: 14px; }
-.arc-demo-access { display: grid; gap: 6px; padding: 14px 16px; background: #eee5ef; border: 1px solid #dbccdf; border-radius: 12px; color: #3e2a49; text-align: left; }
-.arc-demo-access button { display: flex; justify-content: space-between; align-items: center; min-height: 30px; text-align: left; font-weight: 650; cursor: pointer; }
-.arc-demo-access small { overflow-wrap: anywhere; color: #594462; }
-.arc-account-error { color: #8c253e; text-align: left; }
-.arc-signup { width: min(540px, calc(100% - 32px)); margin: 32px auto; }
-.arc-signup-panel { padding: clamp(18px, 5vw, 36px); border: 1px solid #dfcfdf; border-radius: 24px; background: #fcf8fc; box-shadow: 0 24px 65px #2d173727; }
-.arc-signup h1, .floating-prompt-modal:has(.arc-account-fields) h1 { color: #38243f; background: none; font: 400 clamp(2.25rem, 6vw, 3.5rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
-.floating-prompt-modal:has(.arc-account-fields) { min-height: 0; max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid #dfcfdf; border-radius: 24px; background: #fcf8fc; }
-
-.arc-credentials {display:grid;gap:14px;text-align:left}
-.arc-demo-access {background:none;border:none;padding:0;gap:12px;text-align:center}
-.arc-demo-access button,.arc-login-submit {
-  display:flex;justify-content:center;align-items:center;gap:16px;
-  width:100%;min-height:50px;padding:12px 20px;cursor:pointer;
-  background:#36243f;border-radius:32px;color:#fff6ea;font-weight:600;
+.arc-account-fields {
+  display: grid;
+  width: 100%;
+  max-width: 420px;
+  gap: 14px;
 }
-.arc-demo-access button:hover,.arc-login-submit:hover {background:#563665}
-.arc-demo-access small,.arc-demo-manual small {font-size:14px;line-height:1.55;display:block;max-width:34ch;margin:auto;overflow-wrap:anywhere}
-.arc-demo-manual {border-block:1px solid #e7dce7;color:#49394c}
-.arc-demo-manual summary {cursor:pointer;padding:14px 0;font-size:15px}
-.arc-demo-manual .arc-credentials {margin:16px 0}
-.arc-signup.arc-signup-panel {width:min(500px,calc(100vw - 36px));display:grid;gap:22px;color:#49394c}
-.arc-profile {background:#fffbf8;border-radius:24px;width:min(730px,calc(100vw - 32px));padding:clamp(20px,4vw,48px);color:#38243f;margin:12px auto 50px;box-shadow:0 18px 68px #33244319}
-.arc-profile a {display:inline-flex;align-items:center;min-height:44px;color:#614569}
-.arc-profile h1 {font:400 clamp(32px,5vw,54px)/1.08 Georgia,serif;letter-spacing:-.05em;margin:16px 0}
-.arc-profile form {max-width:none}
-.arc-profile form>p {line-height:1.55;margin-bottom:22px}
-.arc-profile .arc-birth {display:grid;gap:8px;font-size:13px}
-.arc-birth input {height:52px;border:2px solid #ccc;background:#fff;color:#302239;min-width:0;width:100%;border-radius:16px;padding:8px 12px;font:16px system-ui}
-.arc-profile button[name=edit-button]>div {background:#38243f}
-.arc-profile button[name=edit-button]:hover>div {background:#563665}
-.floating-prompt-modal:has(.arc-account-fields) {width:min(510px,calc(100vw - 28px));padding:clamp(14px,3vw,28px)}
-.floating-prompt-modal:has(.arc-account-fields) header {padding:0 0 22px;gap:6px}
-.floating-prompt-modal:has(.arc-account-fields) h2 {font-size:17px;line-height:1.45;max-width:32ch}
-.floating-prompt-container {backdrop-filter:blur(10px);background:#24182d52}
-html:has(.floating-prompt-container, .arc-gallery-dialog[open]) {overflow:hidden}
+.arc-demo-access {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  background: #eee5ef;
+  border: 1px solid #dbccdf;
+  border-radius: 12px;
+  color: #3e2a49;
+  text-align: left;
+}
+.arc-demo-access button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 30px;
+  text-align: left;
+  font-weight: 650;
+  cursor: pointer;
+}
+.arc-demo-access small {
+  overflow-wrap: anywhere;
+  color: #594462;
+}
+.arc-account-error {
+  color: #8c253e;
+  text-align: left;
+}
+.arc-signup {
+  width: min(540px, calc(100% - 32px));
+  margin: 32px auto;
+}
+.arc-signup-panel {
+  padding: clamp(18px, 5vw, 36px);
+  border: 1px solid #dfcfdf;
+  border-radius: 24px;
+  background: #fcf8fc;
+  box-shadow: 0 24px 65px #2d173727;
+}
+.arc-signup h1,
+.floating-prompt-modal:has(.arc-account-fields) h1 {
+  color: #38243f;
+  background: none;
+  font:
+    400 clamp(2.25rem, 6vw, 3.5rem) / 1.05 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.floating-prompt-modal:has(.arc-account-fields) {
+  min-height: 0;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid #dfcfdf;
+  border-radius: 24px;
+  background: #fcf8fc;
+}
+
+.arc-credentials {
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+.arc-demo-access {
+  background: none;
+  border: none;
+  padding: 0;
+  gap: 12px;
+  text-align: center;
+}
+.arc-demo-access button,
+.arc-login-submit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+  cursor: pointer;
+  background: #36243f;
+  border-radius: 32px;
+  color: #fff6ea;
+  font-weight: 600;
+}
+.arc-demo-access button:hover,
+.arc-login-submit:hover {
+  background: #563665;
+}
+.arc-demo-access small,
+.arc-demo-manual small {
+  font-size: 14px;
+  line-height: 1.55;
+  display: block;
+  max-width: 34ch;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.arc-demo-manual {
+  border-block: 1px solid #e7dce7;
+  color: #49394c;
+}
+.arc-demo-manual summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-size: 15px;
+}
+.arc-demo-manual .arc-credentials {
+  margin: 16px 0;
+}
+.arc-signup.arc-signup-panel {
+  width: min(500px, calc(100vw - 36px));
+  display: grid;
+  gap: 22px;
+  color: #49394c;
+}
+.arc-profile {
+  background: #fffbf8;
+  border-radius: 24px;
+  width: min(730px, calc(100vw - 32px));
+  padding: clamp(20px, 4vw, 48px);
+  color: #38243f;
+  margin: 12px auto 50px;
+  box-shadow: 0 18px 68px #33244319;
+}
+.arc-profile a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #614569;
+}
+.arc-profile h1 {
+  font:
+    400 clamp(32px, 5vw, 54px) / 1.08 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 16px 0;
+}
+.arc-profile form {
+  max-width: none;
+}
+.arc-profile form > p {
+  line-height: 1.55;
+  margin-bottom: 22px;
+}
+.arc-profile .arc-birth {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.arc-birth input {
+  height: 52px;
+  border: 2px solid #ccc;
+  background: #fff;
+  color: #302239;
+  min-width: 0;
+  width: 100%;
+  border-radius: 16px;
+  padding: 8px 12px;
+  font: 16px system-ui;
+}
+.arc-profile button[name='edit-button'] > div {
+  background: #38243f;
+}
+.arc-profile button[name='edit-button']:hover > div {
+  background: #563665;
+}
+.floating-prompt-modal:has(.arc-account-fields) {
+  width: min(510px, calc(100vw - 28px));
+  padding: clamp(14px, 3vw, 28px);
+}
+.floating-prompt-modal:has(.arc-account-fields) header {
+  padding: 0 0 22px;
+  gap: 6px;
+}
+.floating-prompt-modal:has(.arc-account-fields) h2 {
+  font-size: 17px;
+  line-height: 1.45;
+  max-width: 32ch;
+}
+.floating-prompt-container {
+  backdrop-filter: blur(10px);
+  background: #24182d52;
+}
+html:has(.floating-prompt-container, .arc-gallery-dialog[open]) {
+  overflow: hidden;
+}
+
+.arc-profile-error {
+  max-width: 360px;
+  margin: 0 auto;
+  gap: 12px;
+  text-align: center;
+  justify-items: center;
+}
+.arc-profile-error h1 {
+  font-size: clamp(1.7rem, 5vw, 2.2rem);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.arc-profile-error p {
+  margin: 0;
+  color: #594462;
+  line-height: 1.55;
+  max-width: 34ch;
+}
+.arc-profile-error .arc-login-submit {
+  max-width: 280px;
+}
+.arc-profile-error-signout {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: #5b3f68;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.arc-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  margin-top: 12px;
+  border-radius: 100px;
+  border: 0;
+  background: #38243f;
+  color: #fff6ea;
+  font-weight: 600;
+  cursor: pointer;
+}
+.arc-retry-button:hover {
+  background: #563665;
+}
+.arc-form-error {
+  color: #8c253e;
+  font-size: 14px;
+  text-align: center;
+}
+.arc-field-error {
+  color: #8c253e;
+  font-size: 13px;
+}

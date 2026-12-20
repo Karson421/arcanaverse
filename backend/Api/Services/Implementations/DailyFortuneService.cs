@@ -125,7 +125,8 @@ namespace Api.Services.Implementations
                 {
                     LuckyColor = existing.LuckyColor,
                     LuckyNumber = existing.LuckyNumber,
-                    Advice = existing.Advice
+                    Advice = existing.Advice,
+                    CreatedAt = existing.CreatedAt
                 };
             }
 
@@ -141,7 +142,8 @@ namespace Api.Services.Implementations
             {
                 LuckyColor = newDailyFortune.LuckyColor,
                 LuckyNumber = newDailyFortune.LuckyNumber,
-                Advice = newDailyFortune.Advice
+                Advice = newDailyFortune.Advice,
+                CreatedAt = newDailyFortune.CreatedAt
             };
         }
     }

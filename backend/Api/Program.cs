@@ -308,6 +308,9 @@ else
 // Add global exception handling middleware
 app.UseGlobalExceptionMiddleware();
 
+// Per-IP rate limit for sign-in endpoints so guest accounts cannot be created without bound.
+app.UseMiddleware<AuthRateLimiterMiddleware>();
+
 // Only use HTTPS redirection in production
 if (!app.Environment.IsDevelopment())
 {

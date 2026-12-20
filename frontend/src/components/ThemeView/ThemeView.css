@@ -29,3 +29,54 @@
 .swiper-pagination-bullet.swiper-pagination-bullet-active {
   background: #646cff !important;
 }
+
+.swiper-button-next:focus-visible,
+.swiper-button-prev:focus-visible,
+.swiper-pagination-bullet:focus-visible {
+  outline: 2px solid #5b3279;
+  outline-offset: 3px;
+}
+
+.theme-status {
+  margin: 0;
+  color: #4a3b58;
+}
+
+.theme-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #fff6f3;
+  border: 1px solid #e4b9b0;
+  color: #7a2e2e;
+}
+
+.theme-error p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.theme-error button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 100px;
+  border: 0;
+  background: #38243f;
+  color: #fff6ea;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-error button:hover {
+  background: #563665;
+}
+
+.theme-card:focus-visible {
+  outline: 2px solid #5b3279;
+  outline-offset: 4px;
+  border-radius: 12px;
+}

@@ -117,11 +117,13 @@ function UserDetailsForm() {
     } else {
       setFNErrorMessage('');
     }
+    setRequestErrorMessage('');
     setFNValue(value);
   }
 
   function handleGenderChange({ value }) {
     setGenderValue(value);
+    setRequestErrorMessage('');
   }
 
   ErrorMessage.propTypes = {
@@ -191,9 +193,14 @@ function UserDetailsForm() {
           onChange={(event) => {
             setDOBValue(event.target.value);
             setDOBErrorMessage('');
+            setRequestErrorMessage('');
           }}
         />
-        {DOBErrorMessage && <span role="alert">{DOBErrorMessage}</span>}
+        {DOBErrorMessage && (
+          <span role="alert" className="arc-field-error">
+            {DOBErrorMessage}
+          </span>
+        )}
       </label>
     );
   }
@@ -250,7 +257,9 @@ function UserDetailsForm() {
     return (
       <div className="flex flex-col gap-4">
         {message && (
-          <div className="text-red-500 text-sm text-center">{message}</div>
+          <div role="alert" className="arc-form-error">
+            {message}
+          </div>
         )}
       </div>
     );

@@ -79,18 +79,40 @@ function GalleryPage() {
       {status === 'ready' && (
         <>
           <div className="arc-gallery-toolbar">
-            <label>
-              Find a card
-              <input
-                type="search"
-                placeholder="e.g. The Star"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setLimit(PAGE_SIZE);
-                }}
-              />
-            </label>
+            <div className="arc-gallery-search">
+              <label>
+                Find a card
+                <input
+                  type="search"
+                  placeholder="e.g. The Star"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setLimit(PAGE_SIZE);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && query) {
+                      event.preventDefault();
+                      setQuery('');
+                      setLimit(PAGE_SIZE);
+                    }
+                  }}
+                />
+              </label>
+              {query && (
+                <button
+                  type="button"
+                  className="arc-gallery-clear"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery('');
+                    setLimit(PAGE_SIZE);
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
             <p role="status">
               {visible.length} of {matches.length} cards
             </p>

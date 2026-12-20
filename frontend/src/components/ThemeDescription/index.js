@@ -1,1 +1,1 @@
-export { deafult } from './ThemeDescription.jsx';
+export { default } from './ThemeDescription.jsx';

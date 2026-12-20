@@ -67,6 +67,26 @@ export function AppContextProvider({ children }) {
     clearStreamingText();
   };
 
+  // Leave a reading completely: stop the stream and forget the question,
+  // theme, cards and text so the next visit starts clean.
+  const resetReading = useCallback(() => {
+    cleanupStream();
+    clearStreamingText();
+    clearStreamError();
+    setUserChosenCards(null);
+    setUserPrompt('');
+    setUserChosenTheme(null);
+    setReadingResult(null);
+  }, [
+    cleanupStream,
+    clearStreamingText,
+    clearStreamError,
+    setUserChosenCards,
+    setUserPrompt,
+    setUserChosenTheme,
+    setReadingResult,
+  ]);
+
   const toggleModalOpen = () => {
     setIsModalOpen((prev) => !prev);
   };
@@ -142,6 +162,7 @@ export function AppContextProvider({ children }) {
         userInfo,
         saveUserInfo: setUserInfo,
         clearQuestionAndTheme,
+        resetReading,
         userProfile,
         setUserProfile,
         readingResult,

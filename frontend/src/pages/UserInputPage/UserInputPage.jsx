@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { Box } from 'gestalt';
 import UserQuestionInput from '../../components/UserQuestionInput';
 import ThemeView from '../../components/ThemeView';
@@ -11,6 +12,33 @@ import { API_CONFIG } from '$/constants/config';
 import apiClient from '$/utils/apiClient';
 import { SEO_TITLE } from '$/constants/seo';
 import './UserInputPage.css';
+
+function ProfileLoadError({ onRetry, onSignOut }) {
+  return (
+    <div className="arc-account-fields arc-profile-error">
+      <h1>We couldn’t load your profile</h1>
+      <p role="alert">
+        Check your connection, then try again. You can also sign out and sign in
+        again.
+      </p>
+      <button type="button" className="arc-login-submit" onClick={onRetry}>
+        Try again
+      </button>
+      <button
+        type="button"
+        className="arc-profile-error-signout"
+        onClick={onSignOut}
+      >
+        Sign out
+      </button>
+    </div>
+  );
+}
+
+ProfileLoadError.propTypes = {
+  onRetry: PropTypes.func.isRequired,
+  onSignOut: PropTypes.func.isRequired,
+};
 
 /**
  * This a page where user either selects from themes of fortune telling, or ask his own question.
@@ -39,6 +67,8 @@ function UserInputPage() {
    */
   const [dailyFortuneLoading, setDailyFortuneLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [profileError, setProfileError] = useState(false);
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const [fortuneAttempt, setFortuneAttempt] = useState(0);
   const fortuneFetchedRef = useRef(false);
 
@@ -47,35 +77,39 @@ function UserInputPage() {
   const returnTo = location.state?.from;
 
   useEffect(() => {
+    let cancelled = false;
     const fetchDailyFortune = async () => {
       if (!isLoggedIn) {
         fortuneFetchedRef.current = false;
         setDailyFortune(null);
         setError(null);
+        setDailyFortuneLoading(false);
         return;
       }
       if (fortuneFetchedRef.current) return;
 
       setDailyFortuneLoading(true);
       try {
-        // Using the FORTUNES endpoint which is available
-        // For non-authenticated users, we'll use the general FORTUNES endpoint
-        // For authenticated users, we can still use it with auth cookies
         const response = await apiClient.get(
           API_CONFIG.ENDPOINTS.DAILY_FORTUNES_ME,
         );
+        if (cancelled) return;
         setDailyFortune(response.data);
         setError(null);
         fortuneFetchedRef.current = true; // Mark as fetched only after success
       } catch (err) {
+        if (cancelled) return;
         console.error('Error fetching daily fortune:', err);
         setError('Failed to load your daily fortune');
       } finally {
-        setDailyFortuneLoading(false);
+        if (!cancelled) setDailyFortuneLoading(false);
       }
     };
 
     fetchDailyFortune();
+    return () => {
+      cancelled = true;
+    };
   }, [isLoggedIn, fortuneAttempt]);
 
   const retryDailyFortune = () => {
@@ -86,7 +120,11 @@ function UserInputPage() {
 
   useEffect(() => {
     // Only fetch user profile once when logged in and not already fetched
-    if (!isLoggedIn || profileFetched) return;
+    if (!isLoggedIn) {
+      setProfileError(false);
+      return;
+    }
+    if (profileFetched) return;
 
     setIsModalOpen(false);
     const getUserProfile = async () => {
@@ -94,6 +132,7 @@ function UserInputPage() {
         setLoginLoading(true);
         // Using centralized endpoint from config
         const response = await apiClient.get(API_CONFIG.ENDPOINTS.USER_ME);
+        setProfileError(false);
         setUserProfile(response.data);
 
         // If the user is logged in, but the information is missing, showing a form
@@ -129,7 +168,7 @@ function UserInputPage() {
           return;
         }
 
-        setError('Failed to load user profile');
+        setProfileError(true);
         setIsModalOpen(true);
       }
       // Put this setting out of the finally block to avoid flickering
@@ -147,7 +186,14 @@ function UserInputPage() {
     setLoginLoading,
     setIsModalOpen,
     returnTo,
+    profileAttempt,
   ]);
+
+  const retryProfile = () => {
+    setProfileError(false);
+    setLoginLoading(true);
+    setProfileAttempt((attempt) => attempt + 1);
+  };
 
   useEffect(() => {
     setNoMotionFlag(!isLoggedIn);
@@ -172,10 +218,15 @@ function UserInputPage() {
         visible={isModalOpen}
         onDismiss={isLoggedIn && profileFetched ? toggleModalOpen : undefined}
         shouldReduceMotion={noMotionFlag}
+        label={
+          isLoggedIn && !profileFetched && profileError
+            ? 'Profile error'
+            : undefined
+        }
       >
-        {/* // If the user is not logged in, display the login form */}
-        {/* // the fetching of user profile process uses the loginLoading state too. */}
-        {!isLoggedIn || !profileFetched ? (
+        {/* If the user is not logged in, display the login form. */}
+        {/* The user profile fetch also uses the loginLoading state. */}
+        {!isLoggedIn ? (
           <>
             <title>{SEO_TITLE.LOGIN}</title>
             <LoginForm
@@ -183,6 +234,21 @@ function UserInputPage() {
               setLoginLoading={setLoginLoading}
             />
           </>
+        ) : !profileFetched ? (
+          profileError ? (
+            <>
+              <title>{SEO_TITLE.LOGIN}</title>
+              <ProfileLoadError onRetry={retryProfile} onSignOut={logout} />
+            </>
+          ) : (
+            <>
+              <title>{SEO_TITLE.LOGIN}</title>
+              <LoginForm
+                loginLoading={loginLoading}
+                setLoginLoading={setLoginLoading}
+              />
+            </>
+          )
         ) : (
           // Display the daily fortune content if the user is logged in
           <>

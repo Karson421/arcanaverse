@@ -6,7 +6,7 @@
  * the backend server to authenticate the user and redirect them to the appropriate page.
  */
 
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TextField, Button } from 'gestalt';
 import PropTypes from 'prop-types';
@@ -40,6 +40,12 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   const navigate = useNavigate();
   const guest =
     import.meta.env.DEV || import.meta.env.VITE_GUEST_LOGIN === 'true';
+  // Guards against a double tap firing two sign-in requests before React
+  // re-renders the loading view.
+  const busyRef = useRef(false);
+  useEffect(() => {
+    if (!loginLoading) busyRef.current = false;
+  }, [loginLoading]);
 
   // While Firebase is trying to load the existing session, this shows a loading message.
   if (loginLoading) {
@@ -51,7 +57,8 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
   }
 
   async function handleSignIn(loginFunction, ...params) {
-    if (loginLoading) return;
+    if (loginLoading || busyRef.current) return;
+    busyRef.current = true;
     setEmailSignInError(null);
     setGoogleSignInError(null);
     try {
@@ -66,6 +73,7 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
           password: params[1],
         });
         login(response.data.user);
+        busyRef.current = false;
         setLoginLoading(false);
         return;
       }
@@ -92,6 +100,17 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
       login(loginResponse.data.user);
     } catch (error) {
       const errorCause = error.cause || params[params.length - 1]?.cause;
+      const status = error.response?.status;
+      const backend = error.response?.data;
+      const rateLimited =
+        status === 429
+          ? 'Too many attempts. Wait a minute and try again.'
+          : null;
+      const needsVerification =
+        backend?.code === 'email_not_verified'
+          ? backend.message ||
+            'Please verify your email address, then sign in again.'
+          : null;
       if (errorCause === 'sign_in_with_google') {
         const messages = {
           'auth/popup-blocked': 'Allow pop-ups for ArcanaVerse and try again.',
@@ -102,6 +121,8 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
         };
         setGoogleSignInError({
           message:
+            rateLimited ||
+            needsVerification ||
             messages[error.code] ||
             'Google sign-in could not complete. Please try again.',
         });
@@ -109,10 +130,11 @@ const Login = ({ loginLoading = false, setLoginLoading }) => {
       } else if (errorCause === 'sign_in_with_email') {
         setEmailSignInError({
           message:
-            error.response?.status === 401 ||
-            error.code === 'auth/invalid-credential'
+            needsVerification ||
+            rateLimited ||
+            (status === 401 || error.code === 'auth/invalid-credential'
               ? 'Check your email and password and try again.'
-              : 'Sign-in is unavailable right now. Please try again.',
+              : 'Sign-in is unavailable right now. Please try again.'),
         });
         setGoogleSignInError();
       }

@@ -37,10 +37,11 @@ export default function UserInfoInputPage() {
       {userProfile?.id ? (
         <UserDetailsForm />
       ) : failed ? (
-        <div role="alert">
+        <div role="alert" className="arc-profile-load-error">
           <p>We couldn’t load your profile.</p>
           <button
             type="button"
+            className="arc-retry-button"
             onClick={() => {
               setFailed(false);
               setAttempt((n) => n + 1);

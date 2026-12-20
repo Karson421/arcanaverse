@@ -32,25 +32,42 @@ namespace Api.Services.Implementations
 
         public async Task<FirebaseUser?> VerifyTokenAsync(string token)
         {
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                return null;
+            }
+
             try
             {
                 var decodedToken = await FirebaseAuth
                     .GetAuth(_firebaseApp)
                     .VerifyIdTokenAsync(token);
 
+                var email = decodedToken.Claims.TryGetValue("email", out var emailClaim)
+                    ? emailClaim?.ToString()?.Trim() ?? string.Empty
+                    : string.Empty;
+
+                // Accounts without an email address cannot be mapped to a local user.
+                if (string.IsNullOrWhiteSpace(email))
+                {
+                    return null;
+                }
+
+                // Report verification status so the controller can ask the user to verify;
+                // unverified tokens must never be signed in.
+                var emailVerified =
+                    decodedToken.Claims.TryGetValue("email_verified", out var verified)
+                    && verified is bool isVerified
+                    && isVerified;
+
                 return new FirebaseUser
                 {
                     Uid = decodedToken.Uid,
-                    Email = decodedToken.Claims.TryGetValue("email", out var email)
-                        ? email?.ToString() ?? string.Empty
-                        : string.Empty,
+                    Email = email,
                     DisplayName = decodedToken.Claims.TryGetValue("name", out var name)
                         ? name?.ToString()
                         : null,
-                    EmailVerified =
-                        decodedToken.Claims.TryGetValue("email_verified", out var verified)
-                        && verified is bool emailVerified
-                        && emailVerified,
+                    EmailVerified = emailVerified,
                 };
             }
             catch (Exception)

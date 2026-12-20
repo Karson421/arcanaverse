@@ -133,7 +133,7 @@ const NewReadingButton = ({ onClick }) => {
   return (
     <Box marginTop={2} display="flex" justifyContent="center">
       <Button
-        text="Reveal Another Reading"
+        text="Start a new reading"
         name="edit-button"
         onClick={onClick}
         size="lg"
@@ -250,6 +250,12 @@ const ResultsDisplay = ({
 }) => {
   const hasText = Boolean(readingResult && readingResult.trim());
   const [settled, setSettled] = useState(false);
+  const titleRef = useRef(null);
+  useEffect(() => {
+    // Move focus (and the viewport) to the start of the reading once, when
+    // the results appear. Streaming updates never move the page.
+    titleRef.current?.focus({ preventScroll: false });
+  }, []);
   useEffect(() => {
     if (isLoading) {
       setSettled(false);
@@ -262,9 +268,8 @@ const ResultsDisplay = ({
   const showPrelude = isLoading || (hasText && !settled && !error);
   return (
     <div className="results-container">
-      <h1 tabIndex={-1} className="reading-title">
-        {' '}
-        Your ArcanaVerse Reading{' '}
+      <h1 tabIndex={-1} className="reading-title" ref={titleRef}>
+        Your ArcanaVerse Reading
       </h1>
 
       <Box className="reading-subtitle-wrapper">
@@ -349,7 +354,6 @@ const FortunePage = () => {
     userChosenTheme,
     userPrompt,
     clearReadingResult,
-    clearQuestionAndTheme,
     streamLoading,
     streamError,
     streamingText,
@@ -358,6 +362,7 @@ const FortunePage = () => {
     cleanupStream,
     userChosenCards,
     readingResult,
+    resetReading,
   } = useContext(AppContext);
   const { cards, status, retry } = useFetchTarotCards(5);
   const { selectedCardsID, handleCardSelect } = useCardSelection(3);
@@ -378,7 +383,15 @@ const FortunePage = () => {
       question: userPrompt || '',
       themeId: userChosenTheme?.id || null,
     };
-    if (restored) return;
+    if (restored) {
+      // The page was reloaded mid-reading: the cards survived but no text
+      // was saved yet, so ask the oracle again for the same spread.
+      if (!restored.text) {
+        clearReadingResult();
+        startFortuneStream(request.current);
+      }
+      return;
+    }
     clearReadingResult();
     saveUserChosenCards(spread);
     startFortuneStream(request.current);
@@ -406,22 +419,18 @@ const FortunePage = () => {
     return () => clearTimeout(timer);
   }, [selectedCardsID.length]);
 
-  useEffect(() => {
-    if (showResults || restored)
-      document.querySelector('.reading-title')?.focus();
-  }, [showResults, restored]);
-
   function newReading() {
-    cleanupStream();
-    clearQuestionAndTheme();
-    clearReadingResult();
-    saveUserChosenCards(null);
+    resetReading();
     navigate('/', { replace: true });
   }
 
   if (!hasQuestion)
     return (
-      <div className="selection-container">
+      <div className="selection-container selection-empty">
+        <h1 className="selection-title">No reading in progress</h1>
+        <p className="selection-empty-text">
+          Choose a theme or ask a question to draw a fresh spread.
+        </p>
         <NewReadingButton onClick={newReading} />
       </div>
     );
@@ -429,7 +438,7 @@ const FortunePage = () => {
     return (
       <ResultsDisplay
         readingResult={
-          restored && !retrying ? restored.text || '' : streamingText
+          restored && restored.text && !retrying ? restored.text : streamingText
         }
         userChosenCards={spread}
         onNewReading={newReading}

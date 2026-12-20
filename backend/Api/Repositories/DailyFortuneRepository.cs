@@ -13,10 +13,14 @@ namespace Api.Repositories
 
         public async Task<DailyFortune?> GetTodayFortuneByEmailAsync(string userEmail)
         {
-            var today = DateTime.UtcNow.Date;
+            // "Today" is the Auckland calendar day, converted to a UTC range so the
+            // query works the same on InMemory, SQLite and SQL Server.
+            var (startUtc, endUtc) = AucklandDay.UtcRange(DateTime.UtcNow);
 
             return await _context.DailyFortunes
-                .FirstOrDefaultAsync(f => f.Email == userEmail && f.CreatedAt.Date == today);
+                .Where(f => f.Email == userEmail && f.CreatedAt >= startUtc && f.CreatedAt < endUtc)
+                .OrderByDescending(f => f.CreatedAt)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<DailyFortune> CreateDailyFortuneAsync(string userEmail, string luckyColor, int luckyNumber, string advice)

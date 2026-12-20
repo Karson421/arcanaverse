@@ -16,14 +16,17 @@ namespace Api.Controllers.V1
     {
         private readonly IUserService _userService;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<AuthController> _logger;
 
         public AuthController(
             IUserService userService,
-            IConfiguration configuration
+            IConfiguration configuration,
+            ILogger<AuthController> logger
         )
         {
             _userService = userService;
             _configuration = configuration;
+            _logger = logger;
         }
 
         [HttpPost("login")]
@@ -31,26 +34,49 @@ namespace Api.Controllers.V1
         {
             try
             {
+                if (request == null || string.IsNullOrWhiteSpace(request.FirebaseToken))
+                {
+                    return Unauthorized(new { message = "Invalid Firebase token" });
+                }
+
                 // Verify Firebase token
                 var firebaseUser = await firebaseAuthService.VerifyTokenAsync(
                     request.FirebaseToken
                 );
 
-                if (firebaseUser == null)
+                // Never sign in a token without a usable email address.
+                if (firebaseUser == null || string.IsNullOrWhiteSpace(firebaseUser.Email))
                 {
                     return Unauthorized(new { message = "Invalid Firebase token" });
                 }
 
+                if (!firebaseUser.EmailVerified)
+                {
+                    return StatusCode(
+                        StatusCodes.Status403Forbidden,
+                        new
+                        {
+                            message = "Please verify your email address before signing in.",
+                            code = "email_not_verified",
+                        }
+                    );
+                }
+
+                var email = firebaseUser.Email.Trim();
+
                 // Check if user exists in your system by email
-                var user = await _userService.GetUserByEmailAsync(firebaseUser.Email);
+                var user = await _userService.GetUserByEmailAsync(email);
 
                 // If user doesn't exist, create one
                 if (user == null)
                 {
+                    var displayName = string.IsNullOrWhiteSpace(firebaseUser.DisplayName)
+                        ? email.Split('@')[0]
+                        : firebaseUser.DisplayName.Trim();
                     var createRequest = new CreateUserRequest
                     {
-                        Email = firebaseUser.Email,
-                        DisplayName = firebaseUser.DisplayName ?? firebaseUser.Email.Split('@')[0],
+                        Email = email,
+                        DisplayName = displayName,
                     };
 
                     user = await _userService.CreateUserAsync(createRequest);
@@ -67,7 +93,11 @@ namespace Api.Controllers.V1
             }
             catch (Exception ex)
             {
-                return BadRequest(new { message = ex.Message });
+                _logger.LogError(ex, "Firebase sign-in failed");
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    new { message = "Sign-in is temporarily unavailable. Please try again." }
+                );
             }
         }
 

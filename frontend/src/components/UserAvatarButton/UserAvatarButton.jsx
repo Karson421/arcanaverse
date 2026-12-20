@@ -16,7 +16,7 @@ function UserAvatarButton() {
   const anchorRef = useRef(null);
   const PAGE_HEADER_ZINDEX = new FixedZIndex(10);
 
-  const { userProfile, isLoggedIn, logout, setIsModalOpen } =
+  const { userProfile, isLoggedIn, logout, setIsModalOpen, resetReading } =
     useContext(AppContext);
 
   useEffect(() => {
@@ -32,16 +32,20 @@ function UserAvatarButton() {
 
     switch (item.value) {
       case 'home':
+        resetReading?.();
         navigate('/');
         break;
       case 'profile':
+        resetReading?.();
         navigate('/user-info-input');
         break;
       case 'daily-fortune':
+        resetReading?.();
         setIsModalOpen(true);
         navigate('/');
         break;
       case 'card-gallery':
+        resetReading?.();
         navigate('/gallery');
         break;
       case 'logout':
@@ -58,7 +62,8 @@ function UserAvatarButton() {
         {isLoggedIn ? (
           <div className="hover:opacity-80 transition-opacity">
             <button
-              className="bg-transparent border-0 p-0 m-0 cursor-pointer"
+              className="bg-transparent border-0 p-0 m-0 cursor-pointer flex items-center justify-center rounded-full"
+              style={{ minWidth: 44, minHeight: 44 }}
               onClick={handleAvatarButtonClick}
               aria-label="User menu"
               aria-haspopup="menu"

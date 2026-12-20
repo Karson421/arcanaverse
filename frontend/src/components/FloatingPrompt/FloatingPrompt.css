@@ -8,15 +8,42 @@
   z-index: 999;
 }
 
-
 .floating-prompt-modal {
+  position: relative;
   width: min(600px, 90vw);
   max-width: 600px;
   min-height: 550px;
   background: #faf6f4;
   padding: 32px 24px;
-  border: 2px solid #FF9E6B;
+  border: 2px solid #ff9e6b;
   border-radius: 20px;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
   text-align: center;
+}
+
+.floating-prompt-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #f8ead966;
+  background: #2a2135cc;
+  color: #f8ead9;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.floating-prompt-close:hover {
+  background: #3a2e49;
+}
+
+.floating-prompt-close:focus-visible {
+  outline: 2px solid #f8ead9;
+  outline-offset: 3px;
 }

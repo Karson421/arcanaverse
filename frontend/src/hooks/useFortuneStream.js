@@ -187,7 +187,9 @@ export function useFortuneStream({ onSaveResult }) {
           setStreamError(
             error.message.includes('429')
               ? 'Daily limit reached. Email sunkarson@muse.ai to request additional readings.'
-              : 'Could not complete your reading. Please try again.',
+              : error.message.includes('503')
+                ? 'The oracle is unavailable right now. Please try again shortly.'
+                : 'Could not complete your reading. Please try again.',
           );
         });
 

@@ -23,6 +23,16 @@ const colorMap = {
   White: '#FFFFFF',
 };
 
+function formatUpdatedAt(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date);
+}
+
 function DailyFortuneContent({
   loading,
   error,
@@ -30,6 +40,7 @@ function DailyFortuneContent({
   onClick,
   onRetry,
 }) {
+  const updatedAt = formatUpdatedAt(dailyFortune?.createdAt);
   return (
     <section className="daily-fortune" aria-labelledby="daily-fortune-title">
       <h1 id="daily-fortune-title">Daily Fortune</h1>
@@ -77,6 +88,11 @@ function DailyFortuneContent({
             <div className="fortune-label">Piece of advice:</div>
             <p>{dailyFortune.advice}</p>
           </div>
+          {updatedAt && (
+            <p className="fortune-updated">
+              <time dateTime={dailyFortune.createdAt}>Updated {updatedAt}</time>
+            </p>
+          )}
         </div>
       ) : (
         <p role="status" className="daily-fortune-status">

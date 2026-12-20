@@ -1,4 +1,4 @@
-// For actual use with theme prop from AppContext, replace ThemeCardPlaceholder with proper image.
+// Displays a single selectable reading theme.
 import PropTypes from 'prop-types';
 import themeCardPlaceholder from '../../assets/ThemeCardPlaceholder.webp';
 import { useNavigate } from 'react-router-dom';
@@ -8,7 +8,9 @@ import { AppContext } from '../../context/AppContextProvider';
 const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_BASE_URL ?? '';
 
 function ThemeCard({ theme, onHover, disabled = false }) {
-  const image = IMAGE_BASE_URL + theme.image;
+  const image = theme.image
+    ? IMAGE_BASE_URL + theme.image
+    : themeCardPlaceholder;
 
   const { saveUserChosenTheme, clearQuestionAndTheme, saveUserChosenCards } =
     useContext(AppContext);
@@ -49,7 +51,7 @@ function ThemeCard({ theme, onHover, disabled = false }) {
       }}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
-      className="cursor-pointer w-full flex justify-center py-12"
+      className="theme-card cursor-pointer w-full flex justify-center py-12"
     >
       <img
         src={image}
@@ -57,7 +59,7 @@ function ThemeCard({ theme, onHover, disabled = false }) {
           e.target.onerror = null;
           e.target.src = themeCardPlaceholder;
         }}
-        className="h-60 object-contain border-1 border-gray-300 rounded-md shadow-lg transition-[filter] duration-300 hover:[filter:drop-shadow(0_0_1.5em_rgba(100,108,255,0.67))]"
+        className="h-60 max-w-full object-contain border-1 border-gray-300 rounded-md shadow-lg transition-[filter] duration-300 hover:[filter:drop-shadow(0_0_1.5em_rgba(100,108,255,0.67))]"
         alt={`${theme.name} theme card`}
       />
     </div>

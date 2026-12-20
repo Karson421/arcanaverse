@@ -1,18 +1,26 @@
+import { Link } from 'react-router-dom';
+import { SEO_TITLE } from '$/constants/seo';
+
 function NotFoundPage() {
   return (
-    <div className="flex flex-col items-center justify-center px-4">
-      <h1 className="text-9xl font-extrabold text-gray-800">404</h1>
-      <p className="text-2xl font-medium text-gray-600 mb-6">Page Not Found</p>
-      <p className="text-gray-500 mb-8">
-        The page you&apos;re looking for doesn&apos;t exist or has been moved.
-      </p>
-      <a
-        href="/"
-        className="px-6 py-3 bg-pink-500 text-white font-medium rounded-md hover:bg-pink-600 transition-colors"
+    <main className="flex flex-col items-center justify-center px-6 py-10 text-center">
+      <title>{SEO_TITLE.NOT_FOUND}</title>
+      <p
+        aria-hidden="true"
+        className="text-7xl sm:text-8xl font-extrabold text-[#38243f]"
       >
-        Go Home
-      </a>
-    </div>
+        404
+      </p>
+      <h1 className="mt-4 text-2xl font-semibold text-[#38243f]">
+        Page not found
+      </h1>
+      <p className="mt-2 mb-8 max-w-md text-[#5a4a62]">
+        The page you’re looking for doesn’t exist or has been moved.
+      </p>
+      <Link to="/home" className="arc-home-link">
+        Go home
+      </Link>
+    </main>
   );
 }
 

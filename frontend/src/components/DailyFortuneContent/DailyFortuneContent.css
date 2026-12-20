@@ -71,6 +71,12 @@
     400 clamp(1.2rem, 4vw, 1.55rem) / 1.5 Georgia,
     serif;
 }
+.daily-fortune .fortune-updated {
+  margin: 16px 0 0;
+  color: #dcc5cf;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
 .daily-fortune-status {
   padding: 16px;
   background: #fff5e50c;
@@ -78,6 +84,7 @@
 }
 .daily-fortune-button {
   margin-top: 24px;
+  min-height: 44px;
   padding: 11px 22px;
   border-radius: 100px;
   background: #eed4b9;
@@ -90,9 +97,12 @@
   outline-offset: 4px;
 }
 .daily-fortune-retry {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 12px;
-  padding: 9px 18px;
+  min-height: 44px;
+  padding: 9px 20px;
   border-radius: 100px;
   border: 1px solid #eed4b9;
   background: transparent;

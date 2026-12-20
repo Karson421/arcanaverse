@@ -13,7 +13,7 @@
  * indicators, to enhance the user experience and provide additional security features.
  */
 
-import { useEffect, useState, useContext } from 'react';
+import { useEffect, useRef, useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TextField, Button } from 'gestalt';
 
@@ -38,6 +38,8 @@ const SignUp = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [verificationEmail, setVerificationEmail] = useState(null);
+  const busyRef = useRef(false);
 
   const [usernameErrorMsg, setUsernameErrorMsg] = useState(null);
   const [emailErrorMsg, setEmailErrorMsg] = useState(null);
@@ -57,14 +59,32 @@ const SignUp = () => {
   // While Firebase is trying to load the existing session, this shows a loading message.
   if (loading) {
     return (
-      <div className="View">
-        <Loading text="Creating your account..." />
-      </div>
+      <main className="arc-signup">
+        <div className="arc-signup-panel">
+          <Loading text="Creating your account..." />
+        </div>
+      </main>
     );
   }
 
-  if (error) {
-    console.error('Error signing up:', error);
+  if (verificationEmail) {
+    return (
+      <main className="arc-signup arc-signup-panel">
+        <title>{SEO_TITLE.SIGN_UP}</title>
+        <h1>Check your inbox</h1>
+        <p>
+          We sent a verification link to <strong>{verificationEmail}</strong>.
+          Verify your email address, then sign in.
+        </p>
+        <button
+          type="button"
+          className="arc-login-submit"
+          onClick={() => navigate('/home')}
+        >
+          Go to sign in
+        </button>
+      </main>
+    );
   }
 
   function handleNameChange(event) {
@@ -77,6 +97,9 @@ const SignUp = () => {
   }
 
   async function handleSignUpWithEmail(userName, email, password) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setError(null);
     setLoading(true);
     try {
       // Creates a user in Firebase Authentication, not User DB
@@ -100,9 +123,14 @@ const SignUp = () => {
 
       login(loginResponse.data.user);
     } catch (error) {
-      setError(error);
+      if (error.response?.data?.code === 'email_not_verified') {
+        setVerificationEmail(email);
+      } else {
+        setError(error);
+      }
       console.error('Sign up error:', error);
     }
+    busyRef.current = false;
     setLoading(false);
   }
 

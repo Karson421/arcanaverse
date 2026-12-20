@@ -6,7 +6,7 @@ import { API_CONFIG } from '../../constants/config';
 import apiClient from '../../utils/apiClient';
 import { Swiper, SwiperSlide } from 'swiper/react';
 // Import Swiper modules
-import { Navigation, Pagination } from 'swiper/modules';
+import { A11y, Navigation, Pagination } from 'swiper/modules';
 // Import Swiper styles
 import 'swiper/css';
 import 'swiper/css/navigation';
@@ -84,6 +84,7 @@ function ThemeView() {
   const [themes, setThemes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [selectedTheme, setSelectedTheme] = useState(defaultTheme);
 
   const handleThemeHover = useCallback((theme) => {
@@ -91,6 +92,7 @@ function ThemeView() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchThemes = async () => {
       if (!API_CONFIG.USE_API_THEMES) {
         setThemes(hardcodedThemes);
@@ -101,6 +103,7 @@ function ThemeView() {
       try {
         // Using apiClient instead of direct axios calls
         const response = await apiClient.get(API_CONFIG.ENDPOINTS.THEMES);
+        if (cancelled) return;
 
         // Map API response to format compatible with the component
         const apiThemes = response.data.map((theme) => ({
@@ -112,16 +115,20 @@ function ThemeView() {
         setThemes(apiThemes);
         setError(null);
       } catch (err) {
+        if (cancelled) return;
         console.error('Error fetching themes:', err);
-        setError('Service is not available. Please try again later.');
+        setError('Themes could not be loaded right now.');
         setThemes(hardcodedThemes);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchThemes();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
 
   return (
     <>
@@ -132,45 +139,70 @@ function ThemeView() {
         gap={6}
       >
         {/* Display loading state or error message */}
-        {loading && <p>Loading themes...</p>}
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {loading && (
+          <p role="status" className="theme-status">
+            Loading themes...
+          </p>
+        )}
+        {error && (
+          <div role="alert" className="theme-error">
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setLoading(true);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Try again
+            </button>
+          </div>
+        )}
 
-        {/* Fixed className typo (removed space after md:) */}
         <div className="swiper-container w-full md:max-w-[880px] lg:max-w-[1100px] px-4">
-          <Swiper
-            modules={[Navigation, Pagination]}
-            navigation={true}
-            pagination={{ clickable: true }}
-            slidesPerView={1}
-            spaceBetween={10}
-            loop={themes.length > 5}
-            watchOverflow
-            initialSlide={0}
-            className="py-4"
-            breakpoints={{
-              768: {
-                slidesPerView: 4,
-                spaceBetween: 5,
-              },
-              1024: {
-                slidesPerView: 5,
-                spaceBetween: 10,
-              },
-            }}
-          >
-            {themes.map((theme) => (
-              <SwiperSlide
-                key={theme.id}
-                className="flex items-center justify-center"
-              >
-                <ThemeCard
-                  theme={theme}
-                  onHover={handleThemeHover}
-                  disabled={!!error}
-                />
-              </SwiperSlide>
-            ))}
-          </Swiper>
+          {themes.length > 0 && (
+            <Swiper
+              modules={[A11y, Navigation, Pagination]}
+              a11y={{ enabled: true }}
+              navigation={true}
+              pagination={{ clickable: true }}
+              slidesPerView={1}
+              spaceBetween={10}
+              speed={
+                window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+                  ? 0
+                  : 300
+              }
+              loop={themes.length > 5}
+              watchOverflow
+              initialSlide={0}
+              className="py-4"
+              breakpoints={{
+                768: {
+                  slidesPerView: 4,
+                  spaceBetween: 5,
+                },
+                1024: {
+                  slidesPerView: 5,
+                  spaceBetween: 10,
+                },
+              }}
+            >
+              {themes.map((theme) => (
+                <SwiperSlide
+                  key={theme.id}
+                  className="flex items-center justify-center"
+                >
+                  <ThemeCard
+                    theme={theme}
+                    onHover={handleThemeHover}
+                    disabled={!!error || loading}
+                  />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )}
         </div>
         {/* Show description for the currently selected or hovered theme */}
         <ThemeDescription theme={selectedTheme} />
