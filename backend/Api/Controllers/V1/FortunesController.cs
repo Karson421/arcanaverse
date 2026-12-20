@@ -146,8 +146,11 @@ namespace Api.Controllers.V1
                 // Just exit when canceled
                 return;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                HttpContext.RequestServices
+                    .GetRequiredService<ILogger<FortunesController>>()
+                    .LogWarning(ex, "Fortune stream interrupted");
                 // Handle error asynchronously
                 // Create a new writer for error handling to avoid "Cannot write to a closed TextWriter"
                 using var errorWriter = new StreamWriter(

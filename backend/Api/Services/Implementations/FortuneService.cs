@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Text;
-using System.Text.RegularExpressions;
 using Api.Models.DTOs;
 using Api.Models.Requests;
 using Api.Repositories.Interfaces;
@@ -11,34 +10,6 @@ namespace Api.Services.Implementations;
 public sealed class FortuneService(IOpenAIClient model, IThemeRepository themes,
     ICardRepository deck, IUserService users) : IFortuneService
 {
-    // Only server-defined topics and prompts, never raw profile fields or user prose,
-    // are available to the free models.
-    static readonly (string words, string topic)[] Topics = [
-        (@"interview|job offer|面试|求职", "preparing for a job opportunity"),
-        (@"career|work|job|promotion|business|职|工作|事业","career and work"),
-        (@"break.?up|ex partner|reconnect|复合|分手","letting go or reconnecting"),
-        (@"love|crush|dating|marriage|relationship|感情|爱情|恋爱|婚","relationships"),
-        (@"study|studies|exam|university|graduate|school|学|毕业|考试","learning and graduation"),
-        (@"friend|friendship|朋友|友谊","friendship"),
-        (@"family|parent|家庭|父母","family"),
-        (@"mov(e|ing)|travel|relocat|搬家|旅行","a change of place"),
-        (@"money|finance|wealth|budget|财|钱","material security"),
-        (@"growth|self|purpose|成长|自我","personal growth"),
-        (@"decision|choice|choose|选择|决定","a difficult choice"),
-        (@"future|next|未来|将来","the next chapter")
-    ];
-
-    static string GeneralFocus(string input) {
-        var topics = Topics.Where(t => Regex.IsMatch(input,t.words,RegexOptions.IgnoreCase))
-            .Select(t => t.topic).Take(2);
-        var aim = Regex.IsMatch(input,@"when|什么时候|何时",RegexOptions.IgnoreCase)
-            ? "describe signs of readiness rather than dates"
-            : Regex.IsMatch(input,@"should|which|whether|要不要|应该",RegexOptions.IgnoreCase)
-              ? "weigh the choice without deciding for the reader" : "suggest one small practical step";
-        var language = Regex.IsMatch(input,@"[\u4e00-\u9fff]") ? "Chinese" : "English";
-        return $"Write in {language} about {string.Join(" and ",topics.DefaultIfEmpty("the path ahead"))}. {aim}.";
-    }
-
     public async Task<FortuneDto> GenerateFortuneAsync(CreateFortuneRequest request, CancellationToken token = default)
     {
         var result = new StringBuilder();
@@ -61,17 +32,25 @@ public sealed class FortuneService(IOpenAIClient model, IThemeRepository themes,
         string[] styles = ["Use a grounded, practical tone.", "Focus on feelings and imagery.",
             "Use a lively, encouraging voice.", "Focus on ideas and perspective."];
         var style = user?.DateOfBirth is DateTime birthday ? styles[birthday.Month % 4] : "Use a warm tone.";
+        var cardLines = string.Join("\n", request.CardIds.Select((id, i) => $"- Card {i + 1}: {byId[id].Name}"));
         var instructions = $"""
-            Give a reflective tarot reading for entertainment, not a prediction. {style}
-            Cards in draw order: {names}.
-            Start immediately with the first card. For each card use a Markdown # heading with its name,
-            then **Interpretation:** and two concise sentences linking a symbol to the focus and a concrete action.
-            Separate cards with ---. End with # Summary connecting the cards in two sentences.
-            Aim for 140–190 words total or the equivalent in the requested language.
+            Give a warm, insightful tarot reading for entertainment, not a prediction. {style}
+            Cards in draw order:
+            {cardLines}
+            Start with the heading "# Summary" (use the question's language, e.g. "总结").
+            Under Summary, write 3-4 sentences that directly answer the focus with a clear overall
+            direction and a practical takeaway. The summary must stand on its own and should not
+            mention card names.
+            Then interpret the cards in draw order. For each card use a heading in the form
+            "# Card 1 · [card name]", "# Card 2 · [card name]", "# Card 3 · [card name]".
+            Under each card heading, write 3-4 sentences: what the card's image or symbol suggests,
+            how it answers this specific question, and one concrete action the reader can take.
+            Do not add another summary at the end. Be specific to the question and avoid generic filler.
+            Write in the question's language.
+            Aim for 240-340 words in English, or 450-650 Chinese characters (or equivalent in the requested language).
             """;
-        var generic = instructions + "\n" + GeneralFocus(focus);
-        var original = instructions + $"\nReply in the question's language. Focus: {focus}";
-        await foreach (var part in model.GenerateTextStreamAsync(generic, original, cancellationToken))
+        var original = instructions + $"\nFocus (the reader's question or chosen theme): {focus}";
+        await foreach (var part in model.GenerateTextStreamAsync(original, original, cancellationToken))
             yield return part;
     }
 }

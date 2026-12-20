@@ -36,7 +36,7 @@ public sealed class ModelStream(IHttpClientFactory factory, IConfiguration confi
                 OpenAI, (config["ExternalServices:OpenAI:ApiKey"] ?? config["OpenAI:ApiKey"])!, paidMessages));
 
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(photo || validate != null ? 55 : 30));
+        deadline.CancelAfter(TimeSpan.FromSeconds(photo || validate != null ? 55 : 45));
         using var client = factory.CreateClient("model-stream");
         foreach (var route in routes) {
             deadline.Token.ThrowIfCancellationRequested();

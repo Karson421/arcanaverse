@@ -12,6 +12,34 @@ import useCardSelection from '../../hooks/useCardSelection';
 import useFetchTarotCards from '../../hooks/useFetchTarotCards';
 import { markdownToHtml, createMarkup } from '../../utils/markdownUtils';
 
+const CARD_BACK_IMAGE =
+  'https://tarot-card-images-all.s3.ap-southeast-2.amazonaws.com/TarotCardBackCard.png';
+
+/**
+ * Splits a streamed markdown reading into a summary section followed by
+ * one section per card heading.
+ */
+function splitReadingSections(text) {
+  const sections = [];
+  let current = { title: '', lines: [] };
+  for (const line of text.split('\n')) {
+    const match = /^\s{0,3}#{1,3}\s+(.+?)\s*#*\s*$/.exec(line);
+    if (match) {
+      if (current.title || current.lines.join('').trim())
+        sections.push(current);
+      current = { title: match[1], lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  if (current.title || current.lines.join('').trim()) sections.push(current);
+  return sections;
+}
+
+const isSummarySection = (section) =>
+  !section.title ||
+  /summary|overall|answer|总结|总览|总述|结论/i.test(section.title);
+
 /**
  * Displays reading interpretation with markdown formatting
  */
@@ -46,16 +74,49 @@ const ReadingInterpretationDisplay = ({ readingText, active }) => {
     [],
   );
   const visible = readingText.slice(0, length).replace(/[\uD800-\uDBFF]$/, '');
-  // Convert markdown text to HTML
-  const htmlContent = markdownToHtml(visible);
+  const writing = active || length < readingText.length;
+  const sections = splitReadingSections(visible);
+  const summaryFirst = sections.length > 0 && isSummarySection(sections[0]);
 
   return (
-    <div className="interpretation-box">
-      <h2 className="interpretation-title">✦ Interpretation ✦</h2>
-      <div
-        className={`interpretation-text markdown-content ${active || length < readingText.length ? 'is-writing' : ''}`}
-        dangerouslySetInnerHTML={createMarkup(htmlContent)}
-      />
+    <div className={`interpretation-box ${writing ? 'is-streaming' : ''}`}>
+      <header className="interpretation-header">
+        <span className="interpretation-kicker">✦ The Reading ✦</span>
+        <h2 className="interpretation-title">What the cards say</h2>
+      </header>
+      <div className={`interpretation-text ${writing ? 'is-writing' : ''}`}>
+        {sections.map((section, index) => {
+          const summary = index === 0 && summaryFirst;
+          const body = markdownToHtml(section.lines.join('\n').trim());
+          const cardNumber = summaryFirst ? index : index + 1;
+          return (
+            <section
+              key={`${section.title || 'reading'}-${index}`}
+              className={`reading-section ${summary ? 'reading-summary' : 'reading-card'}`}
+            >
+              {summary ? (
+                <span className="reading-summary-kicker">The short answer</span>
+              ) : null}
+              {section.title ? (
+                <div className="reading-section-head">
+                  {!summary && (
+                    <span className="reading-card-index" aria-hidden="true">
+                      {cardNumber}
+                    </span>
+                  )}
+                  <h3 className="reading-section-title">{section.title}</h3>
+                </div>
+              ) : null}
+              {body ? (
+                <div
+                  className="reading-section-body markdown-content"
+                  dangerouslySetInnerHTML={createMarkup(body)}
+                />
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -95,7 +156,7 @@ const SelectedCardsDisplay = ({ cards }) => {
       {cards?.map((card) => (
         <div key={card.id}>
           <Card
-            backImage="/defaultBackCard.png"
+            backImage={CARD_BACK_IMAGE}
             frontImage={card.imageSource || '/defaultFrontCard.png'}
             isShowFront={true}
             name={card.name}
@@ -141,8 +202,8 @@ function RevealSpread({ cards, selected, reveal }) {
               onClick={() => reveal(slot.id)}
             >
               <Card
-                backImage="/defaultBackCard.png"
-                frontImage={shown?.imageSource || '/defaultBackCard.png'}
+                backImage={CARD_BACK_IMAGE}
+                frontImage={shown?.imageSource || '/defaultFrontCard.png'}
                 isShowFront={!!shown}
                 name={shown?.name || ''}
                 description={shown ? cardNote(shown) : ''}
@@ -165,7 +226,7 @@ function RevealSpread({ cards, selected, reveal }) {
             'Your spread is ready. Tap any card to begin.',
             'Reveal the second card.',
             'One last card.',
-            'Your spread',
+            'Your spread is complete — the oracle is reading…',
           ][selected.length]
         }
       </div>
@@ -188,6 +249,17 @@ const ResultsDisplay = ({
   error,
 }) => {
   const hasText = Boolean(readingResult && readingResult.trim());
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (isLoading) {
+      setSettled(false);
+      return;
+    }
+    if (!hasText || error) return;
+    const timer = setTimeout(() => setSettled(true), 2000);
+    return () => clearTimeout(timer);
+  }, [isLoading, hasText, error]);
+  const showPrelude = isLoading || (hasText && !settled && !error);
   return (
     <div className="results-container">
       <h1 tabIndex={-1} className="reading-title">
@@ -205,8 +277,8 @@ const ResultsDisplay = ({
 
       <SelectedCardsDisplay cards={userChosenCards} />
 
-      {isLoading && <ReadingPrelude cards={userChosenCards} />}
-      {!isLoading && hasText && (
+      {showPrelude && <ReadingPrelude cards={userChosenCards} />}
+      {!isLoading && hasText && (settled || Boolean(error)) && (
         <ReadingInterpretationDisplay
           active={active}
           readingText={readingResult}
@@ -329,7 +401,7 @@ const FortunePage = () => {
     const delay = window.matchMedia?.('(prefers-reduced-motion: reduce)')
       .matches
       ? 0
-      : 650;
+      : 2000;
     const timer = setTimeout(() => setShowResults(true), delay);
     return () => clearTimeout(timer);
   }, [selectedCardsID.length]);

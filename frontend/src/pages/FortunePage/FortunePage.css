@@ -643,3 +643,349 @@
   @keyframes readingNote {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 }
 @media(prefers-reduced-motion:reduce){.selection-container .tarot-card-inner {transition:none}}
+
+/* Reading interpretation redesign */
+.results-container {
+  padding-bottom: 3rem;
+}
+.results-container > .reading-title {
+  margin-bottom: 6px;
+}
+.results-container .reading-subtitle-text {
+  margin: 0 0 28px;
+  font-size: 1.15rem;
+  color: #5b3f86;
+  background: none;
+  -webkit-background-clip: initial;
+  text-shadow: none;
+}
+.selected-cards-display {
+  margin-bottom: 1.4rem;
+}
+
+.interpretation-box {
+  width: min(100%, 760px);
+  max-width: calc(100% - 32px);
+  padding: 0;
+  margin: 0 auto 1.5rem;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 253, 247, 0.94),
+    rgba(253, 246, 250, 0.88)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 24px;
+  box-shadow:
+    0 24px 64px rgba(70, 40, 95, 0.13),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  text-align: left;
+  min-height: 160px;
+}
+.interpretation-header {
+  padding: 26px 28px 18px;
+  text-align: center;
+  background: radial-gradient(
+    ellipse at top,
+    rgba(250, 230, 204, 0.55),
+    transparent 70%
+  );
+  border-bottom: 1px solid rgba(112, 75, 125, 0.1);
+}
+.interpretation-kicker {
+  display: block;
+  margin-bottom: 6px;
+  font:
+    700 11px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9b6b3f;
+}
+.interpretation-box .interpretation-title {
+  margin: 0;
+  font:
+    500 1.9rem/1.15 Georgia,
+    'Cormorant Garamond',
+    serif;
+  color: #3f2a54;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.interpretation-box .interpretation-text {
+  padding: 20px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+  font-size: inherit;
+  color: #33263f;
+  line-height: 1.65;
+}
+.reading-section {
+  margin: 0;
+}
+.reading-summary {
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 244, 220, 0.82),
+    rgba(246, 234, 255, 0.7)
+  );
+  border: 1px solid rgba(196, 155, 105, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.reading-summary-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f3e2c5;
+  color: #805228;
+  font:
+    700 10px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.reading-section-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 8px;
+}
+.reading-card-index {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #402847;
+  color: #fff4df;
+  font:
+    600 14px/1 Georgia,
+    serif;
+}
+.reading-section-title {
+  margin: 0;
+  font:
+    500 1.55rem/1.2 Georgia,
+    'Cormorant Garamond',
+    serif;
+  color: #3f2a54;
+  letter-spacing: -0.005em;
+}
+.reading-summary .reading-section-title {
+  font-size: 1.35rem;
+  color: #4a305e;
+}
+.reading-card {
+  padding-top: 16px;
+  border-top: 1px solid rgba(113, 78, 133, 0.14);
+}
+.reading-card:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.reading-section-body p {
+  margin: 0 0 0.9rem;
+  font:
+    400 1.06rem/1.72 Georgia,
+    'Cormorant Garamond',
+    serif;
+  color: #352a44;
+  text-wrap: pretty;
+}
+.reading-section-body p:last-child {
+  margin-bottom: 0;
+}
+.reading-section-body strong {
+  color: #5b3a72;
+  font-weight: 700;
+}
+.reading-section-body em {
+  color: #5f4a73;
+}
+.reading-section-body ul,
+.reading-section-body ol {
+  margin: 0 0 0.9rem 1.25rem;
+}
+.reading-section-body li {
+  margin-bottom: 0.35rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+.reading-section-body blockquote {
+  margin: 0 0 0.9rem;
+  padding-left: 1rem;
+  border-left: 3px solid #b596cf;
+  color: #4d3a60;
+  font-style: italic;
+}
+.interpretation-text.is-writing > :last-child::after {
+  content: none !important;
+}
+.interpretation-text.is-writing
+  .reading-section:last-child
+  .reading-section-body
+  > :last-child::after {
+  content: '✦';
+  color: #9f683b;
+  font-size: 0.8em;
+  margin-left: 0.35em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .interpretation-text.is-writing
+    .reading-section:last-child
+    .reading-section-body
+    > :last-child::after {
+    animation: readingLight 1.8s ease-in-out infinite alternate;
+  }
+}
+@media (max-width: 768px) {
+  .results-container .reading-title {
+    font-size: 1.75rem;
+  }
+  .results-container .reading-subtitle-text {
+    font-size: 0.98rem;
+    margin-bottom: 20px;
+  }
+  .interpretation-box {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px;
+    margin-bottom: 1.25rem;
+  }
+  .interpretation-header {
+    padding: 20px 16px 14px;
+  }
+  .interpretation-box .interpretation-title {
+    font-size: 1.5rem;
+  }
+  .interpretation-box .interpretation-text {
+    padding: 15px 15px 20px;
+    gap: 14px;
+  }
+  .reading-summary {
+    padding: 15px;
+    border-radius: 16px;
+  }
+  .reading-section-title {
+    font-size: 1.32rem;
+  }
+  .reading-summary .reading-section-title {
+    font-size: 1.2rem;
+  }
+  .reading-section-body p {
+    font-size: 0.99rem;
+    line-height: 1.68;
+  }
+}
+
+/* Ritual pacing and entrances */
+.selection-container {
+  animation: spreadArrive 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.card-container .card-wrapper {
+  animation: cardDeal 0.6s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.card-container .card-wrapper:nth-child(1) {
+  animation-delay: 0.06s;
+}
+.card-container .card-wrapper:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.card-container .card-wrapper:nth-child(3) {
+  animation-delay: 0.26s;
+}
+.card-container .card-wrapper:nth-child(4) {
+  animation-delay: 0.36s;
+}
+.card-container .card-wrapper:nth-child(5) {
+  animation-delay: 0.46s;
+}
+.spread-counter {
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+.spread-counter .lit {
+  animation: spreadStar 1.4s ease-in-out infinite alternate;
+}
+.spread-counter .lit:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.spread-counter .lit:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.results-container {
+  animation: readingArrive 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.interpretation-box {
+  animation: readingPanelIn 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes spreadArrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes cardDeal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes spreadStar {
+  from {
+    transform: scale(1.15);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 1;
+  }
+}
+@keyframes readingArrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes readingPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection-container,
+  .card-container .card-wrapper,
+  .results-container,
+  .interpretation-box,
+  .spread-counter .lit {
+    animation: none !important;
+  }
+}

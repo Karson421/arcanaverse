@@ -8,5 +8,5 @@ public sealed class OpenAIClient(ModelStream models) : IOpenAIClient
     public IAsyncEnumerable<string> GenerateTextStreamAsync(string generalPrompt, string originalPrompt,
         CancellationToken cancellationToken = default) =>
         models.Generate(new[] { new { role = "user", content = generalPrompt } },
-            new[] { new { role = "user", content = originalPrompt } }, false, 1200, cancellationToken);
+            new[] { new { role = "user", content = originalPrompt } }, false, 4096, cancellationToken);
 }
