@@ -5,9 +5,66 @@
     <link rel="icon" type="image/svg+xml" href="/icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ArcanaVerse - Ask your fortune</title>
+    <style>
+      #opening {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        padding: 24px;
+        color: #36204f;
+        background: linear-gradient(155deg, #c8eddf, #fff3c8 65%, #f9dcca);
+        font: 17px/1.5 system-ui, sans-serif;
+      }
+      #opening strong { font: 36px Georgia, serif; }
+      #opening p { margin: 12px 0; }
+      #opening span { font-size: 26px; margin-bottom: 16px; }
+      #opening button {
+        margin: 10px auto;
+        padding: 12px 26px;
+        border: 0;
+        border-radius: 30px;
+        background: #36204f;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #opening span { animation: shimmer 1.4s ease-in-out infinite alternate; }
+        @keyframes shimmer { from { opacity: .4; } to { opacity: 1; } }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="root">
+      <div id="opening">
+        <span aria-hidden="true">✦　☾　✦</span>
+        <strong>ArcanaVerse</strong>
+        <p role="status">Loading your deck…</p>
+        <button hidden type="button">Try again</button>
+        <noscript>Please enable JavaScript to continue.</noscript>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const opening = document.getElementById('opening');
+        const retry = opening.querySelector('button');
+        retry.onclick = () => location.reload();
+        const timer = setTimeout(() => {
+          if (!opening.isConnected) return;
+          opening.querySelector('p').textContent = 'Still loading. You can wait or try again.';
+          retry.hidden = false;
+        }, 10000);
+        window.addEventListener('deck-load-error', () => {
+          clearTimeout(timer);
+          opening.querySelector('p').textContent = 'Could not load ArcanaVerse. Check your connection.';
+          retry.hidden = false;
+        }, { once: true });
+      })();
+    </script>
+    <script type="module">
+      import('/src/main.jsx').catch(() => window.dispatchEvent(new Event('deck-load-error')));
+    </script>
   </body>
 </html>

@@ -161,15 +161,11 @@
   outline-offset: 3px;
 }
 
-.spread-card .tarot-card-description {
-  display: none;
-}
-
 .spread-card .tarot-card.flipped :is(.tarot-card-front, .tarot-card-back) {
   box-shadow: 0 4px 14px rgb(47 23 63 / 22%);
 }
 
-.spread-card .tarot-card-front img {
+:is(.spread-card, .card-wrapper) .tarot-card-front img {
   object-fit: contain;
   background: #fffaf1;
 }

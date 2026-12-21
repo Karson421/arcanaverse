@@ -30,10 +30,12 @@ const Card = ({
             src={frontImage}
             alt={name || 'Tarot Card Front'}
           />
-          <div className="tarot-card-description">
-            <h3>{name}</h3>
-            <p>{description}</p>
-          </div>
+          {description && (
+            <div className="tarot-card-description">
+              <h3>{name}</h3>
+              <p>{description}</p>
+            </div>
+          )}
         </div>
         {isShowFront && cardNumber != null && (
           <div className="card-number">{cardNumber}</div>

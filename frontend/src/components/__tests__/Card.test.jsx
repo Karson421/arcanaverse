@@ -153,9 +153,20 @@ it('does not flip back once flipped to front', () => {
   expect(getByText('The Fool')).toBeInTheDocument();
 });
 
-/**
- * Tests that the card has the appropriate CSS classes based on its state.
- */
+it('keeps numbered cards unobstructed when the meaning is shown separately', () => {
+  const { container, getByAltText, getByText } = render(
+    <Card
+      name="King of Wands"
+      isShowFront
+      cardNumber={1}
+      frontImage="/king.png"
+    />,
+  );
+  expect(getByAltText('King of Wands')).toBeInTheDocument();
+  expect(getByText('1')).toBeInTheDocument();
+  expect(container.querySelector('.tarot-card-description')).toBeNull();
+});
+
 it('applies correct CSS classes based on state', () => {
   const { container, rerender } = render(
     <Card

@@ -227,7 +227,6 @@ function RevealSpread({ cards, selected, reveal }) {
                 frontImage={shown?.imageSource || '/defaultFrontCard.png'}
                 isShowFront={!!shown}
                 name={shown?.name || ''}
-                description={shown ? cardNote(shown) : ''}
                 cardNumber={shown ? order + 1 : undefined}
               />
             </button>
