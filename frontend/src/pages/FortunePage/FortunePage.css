@@ -141,8 +141,64 @@
   justify-content: center;
 }
 
-.selected-cards-display .tarot-card {
-  cursor: default;
+.reading-spread {
+  width: min(100%, 760px);
+  margin: 0 auto 1.25rem;
+}
+
+.spread-card {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.spread-card:focus-visible,
+.spread-card[aria-expanded='true'] {
+  outline: 2px solid #593971;
+  outline-offset: 3px;
+}
+
+.spread-card .tarot-card-description {
+  display: none;
+}
+
+.spread-card .tarot-card.flipped :is(.tarot-card-front, .tarot-card-back) {
+  box-shadow: 0 4px 14px rgb(47 23 63 / 22%);
+}
+
+.spread-card .tarot-card-front img {
+  object-fit: contain;
+  background: #fffaf1;
+}
+
+.spread-hint {
+  text-align: center;
+  font-size: 0.95rem;
+  color: #51395f;
+}
+
+#spread-note:not(:empty) {
+  margin: 0.75rem auto 0;
+  padding: 1rem 1.25rem;
+  max-width: 34rem;
+  border-radius: 16px;
+  color: #39234d;
+  background: #fffcf5eb;
+  overflow-wrap: anywhere;
+}
+
+#spread-note h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.35rem;
+}
+
+#spread-note p {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin: 0;
 }
 
 .selected-cards-display .tarot-card.flipped .tarot-card-inner,
@@ -818,8 +874,8 @@
   -webkit-background-clip: initial;
   text-shadow: none;
 }
-.selected-cards-display {
-  margin-bottom: 1.4rem;
+.reading-spread .selected-cards-display {
+  margin-bottom: 0.85rem;
 }
 
 .interpretation-box {

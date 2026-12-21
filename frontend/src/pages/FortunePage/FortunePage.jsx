@@ -151,19 +151,40 @@ NewReadingButton.propTypes = {
  * Displays the cards selected for the reading
  */
 const SelectedCardsDisplay = ({ cards }) => {
+  const [openId, setOpenId] = useState(null);
+  const current = cards?.find((card) => card.id === openId);
   return (
-    <div className="selected-cards-display">
-      {cards?.map((card) => (
-        <div key={card.id}>
-          <Card
-            backImage={CARD_BACK_IMAGE}
-            frontImage={card.imageSource || '/defaultFrontCard.png'}
-            isShowFront={true}
-            name={card.name}
-            description={cardNote(card)}
-          />
-        </div>
-      ))}
+    <div className="reading-spread">
+      <div className="selected-cards-display">
+        {cards?.map((card) => (
+          <div key={card.id}>
+            <button
+              type="button"
+              className="spread-card"
+              aria-label={card.name}
+              aria-expanded={card.id === openId}
+              aria-controls="spread-note"
+              onClick={() => setOpenId(card.id === openId ? null : card.id)}
+            >
+              <Card
+                backImage={CARD_BACK_IMAGE}
+                frontImage={card.imageSource || '/defaultFrontCard.png'}
+                isShowFront={true}
+                name={card.name}
+              />
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="spread-hint">Select a card to explore its meaning.</p>
+      <div id="spread-note" aria-live="polite">
+        {current && (
+          <>
+            <h2>{current.name}</h2>
+            <p>{cardNote(current)}</p>
+          </>
+        )}
+      </div>
     </div>
   );
 };
