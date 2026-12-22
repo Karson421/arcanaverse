@@ -35,6 +35,8 @@ Run `dotnet test backend/backend.sln` from the repository root. [ReadingScopeTes
 
 ## Run locally
 
+Verified from a fresh clone on macOS arm64 with Node.js 26.13.1 and npm 11.20.0, plus .NET SDK 10.0.101.
+
 Use Git, Node.js with npm and a POSIX shell (macOS, Linux or WSL). Run these commands in a new directory. Keep existing private environment files when updating an older checkout.
 
 ```sh
@@ -64,6 +66,14 @@ npm run dev
 
 Open [localhost:5173/home](http://localhost:5173/home). Vite proxies `/api` to `http://localhost:5001`. If login fails, check the API terminal and [Vite proxy](frontend/vite.config.js) first. Use Ctrl+C in both terminals to stop.
 
+To verify the frontend proxy, run this in another terminal with both services running. Expect HTTP 200 and an Alex Demo user.
+
+```sh
+curl -fsS http://localhost:5173/api/v1/showcase/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"showcase@example.com","password":"arcana-showcase-demo"}'
+```
+
 For local development, sign in with `showcase@example.com` and `arcana-showcase-demo`. This shared account is for demonstration only. The development database is in memory and resets when the backend restarts. Firebase login and AI readings require separate external service configuration.
 
 ## Configuration and scope
@@ -79,6 +89,10 @@ The showcase account is enabled in development. Production requires an explicit 
 ## OpenCode inference
 
 Set the server environment variable `OPENCODE_API_KEY` and restart the API. In Development the backend also accepts a private, single-line file at `~/.config/portfolio/arcanaverse.key`. Never put this key in source control or a browser bundle. The server sends requests to `https://opencode.ai/inference/openai/v1/chat/completions` with `model=deepseek-v4.1-flash`. Override the model ID with `OPENCODE_MODEL`. When Gemini is enabled and eligible, the server can try two Gemini models before falling back to OpenCode. OpenCode takes precedence over OpenAI for that fallback. Once text has been streamed to the client, the server does not switch providers mid-answer. Only submit content you are comfortable sending to the service.
+
+## Deployment note
+
+The locked dependency tree produced npm audit warnings during clean installation. Review the findings in each npm directory before deployment. The steps above are for local evaluation.
 
 ## Project history
 
