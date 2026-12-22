@@ -12,6 +12,17 @@ Ask a question, draw cards and watch a personalised reading stream in using your
 
 Use the showcase login, choose a theme and draw cards. Try a fictional question such as “What should I focus on when learning a new skill?”
 
+## From a question to a reading
+
+The public demo creates a separate guest on each demo sign-in. The session lasts one hour. The sample daily advice appears without calling a model. For a live reading, try “How can I feel more at home in a new city?” and reveal three cards.
+
+1. [ReadingScope](backend/Api/Services/ReadingScope.cs) handles recognised spam, unsafe requests and clearly unrelated technical tasks locally. It answers with a specific, varied invitation that names example topics and capabilities. Personal, playful and lighthearted questions are left for the model. The production [quota check](backend/Api/Services/ReadingQuota.cs) applies to both `ask` and `stream`. Defaults are 10 model requests per IP and 200 site-wide per UTC day. A local reply uses neither allowance.
+2. [FortuneService](backend/Api/Services/Implementations/FortuneService.cs) looks up the drawn cards in order. The model receives the reading instructions separately from the question or theme. English is the default for ambiguous prompts. Chinese questions request a Chinese summary and interpretation. The instructions welcome playful or cheeky questions and ask the model to decline only truly unrelated tasks, naming what it can help with instead of repeating a stock refusal.
+3. The .NET API streams text to React. The client buffers partial events, preserves split characters and prevents a second tap from starting a duplicate request. Network failures after quota reservation can still count.
+4. Card backs load from the bundled `frontend/public/defaultBackCard.png` (the same artwork as the earlier S3 image), preloaded from `index.html`. The reveal screen stays on the loading animation until the back image is loaded and decoded, and the three drawn fronts are prefetched in the background, so cards no longer pop in one by one on a cold cache.
+
+Run `dotnet test backend/backend.sln` from the repository root. [ReadingScopeTests](backend/Api.Tests/Services/ReadingScopeTests.cs) checks quota behaviour and language instructions without calling a live provider.
+
 ## Explore the code
 
 - [Frontend — useFortuneStream.js](frontend/src/hooks/useFortuneStream.js)
@@ -51,4 +62,4 @@ The showcase account is enabled in development. Production requires an explicit 
 
 ## OpenCode inference
 
-Set the server environment variable `OPENCODE_API_KEY` and restart the API. In Development the backend also accepts a private, single-line file at `~/.config/portfolio/arcanaverse.key`. Never put this key in source control or a browser bundle. The server sends requests to `https://opencode.ai/inference/openai/v1/chat/completions` with `model=deepseek-v4.1-flash`. Override the model ID with `OPENCODE_MODEL`. A configured OpenCode key takes priority over existing provider settings. Requests are not retried on a different provider. Only submit content you are comfortable sending to the service.
+Set the server environment variable `OPENCODE_API_KEY` and restart the API. In Development the backend also accepts a private, single-line file at `~/.config/portfolio/arcanaverse.key`. Never put this key in source control or a browser bundle. The server sends requests to `https://opencode.ai/inference/openai/v1/chat/completions` with `model=deepseek-v4.1-flash`. Override the model ID with `OPENCODE_MODEL`. When Gemini is enabled and eligible, the server can try two Gemini models before falling back to OpenCode. OpenCode takes precedence over OpenAI for that fallback. Once text has been streamed to the client, the server does not switch providers mid-answer. Only submit content you are comfortable sending to the service.
