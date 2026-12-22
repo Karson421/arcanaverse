@@ -40,6 +40,7 @@ Console.WriteLine($"Current environment: {builder.Environment.EnvironmentName}")
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddSingleton<Api.Services.ReadingQuota>();
 builder.Services.AddEndpointsApiExplorer();
 
 // Configure Kestrel to allow synchronous I/O operations
@@ -321,40 +322,6 @@ if (!app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (!app.Environment.IsDevelopment())
-{
-    var gate = new object();
-    var dir = app.Configuration["UsageDir"] ?? Path.Combine(AppContext.BaseDirectory, "usage");
-    Directory.CreateDirectory(dir);
-    app.Use(async (ctx, next) =>
-    {
-        var path = ctx.Request.Path;
-        if (HttpMethods.IsPost(ctx.Request.Method) && path.StartsWithSegments("/api/v1/Fortunes"))
-        {
-            if (ctx.User.Identity?.IsAuthenticated != true) {ctx.Response.StatusCode=401; return;}
-            if (!Showcase.ModelStream.HasGoogle(app.Configuration) && string.IsNullOrWhiteSpace(app.Configuration["OPENCODE_API_KEY"]) &&
-                string.IsNullOrWhiteSpace(app.Configuration["ExternalServices:OpenAI:ApiKey"]))
-            {
-                ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-                await ctx.Response.WriteAsJsonAsync(new {code="inference_unavailable"});
-                return;
-            }
-            var stamp = DateTime.UtcNow.ToString("yyyyMMdd");
-            var file = Path.Combine(dir, stamp+".txt");
-            var ip = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                Encoding.UTF8.GetBytes(stamp+"|"+ctx.Connection.RemoteIpAddress)));
-            lock (gate)
-            {
-                var rows = File.Exists(file) ? File.ReadAllLines(file) : Array.Empty<string>();
-                if (rows.Length >= app.Configuration.GetValue("UsageTotal",200) ||
-                    rows.Count(row => row == ip) >= app.Configuration.GetValue("UsagePerIp",10))
-                {ctx.Response.StatusCode=429; return;}
-                File.AppendAllLines(file,new[]{ip});
-            }
-        }
-        await next(ctx);
-    });
-}
 app.MapControllers();
 
 // Ensure database is created and migrations are applied

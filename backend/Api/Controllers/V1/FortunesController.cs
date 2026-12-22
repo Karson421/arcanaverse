@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Api.Models.DTOs;
 using Api.Models.Requests;
 using Api.Services.Interfaces;
+using Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,9 +21,12 @@ namespace Api.Controllers.V1
     {
         private readonly IFortuneService _fortuneService;
 
-        public FortunesController(IFortuneService fortuneService)
+        private readonly ReadingQuota _quota;
+
+        public FortunesController(IFortuneService fortuneService, ReadingQuota quota)
         {
             _fortuneService = fortuneService;
+            _quota = quota;
         }
 
         [HttpPost("ask")]
@@ -54,6 +58,8 @@ namespace Api.Controllers.V1
                     request.UserEmail = userEmail;
                 }
 
+                if (_quota.Check(HttpContext, request.Question) is { } rejected)
+                    return StatusCode(rejected);
                 var fortune = await _fortuneService.GenerateFortuneAsync(request, HttpContext.RequestAborted);
                 return Ok(fortune);
             }
@@ -109,6 +115,12 @@ namespace Api.Controllers.V1
             else
             {
                 request.UserEmail = userEmail;
+            }
+
+            if (_quota.Check(HttpContext, request.Question) is { } rejected)
+            {
+                Response.StatusCode = rejected;
+                return;
             }
 
             Response.ContentType = "text/event-stream";
