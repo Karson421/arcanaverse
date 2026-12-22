@@ -10,10 +10,12 @@ import ReadingPrelude from './ReadingPrelude';
 import { AppContext } from '../../context/AppContextProvider';
 import useCardSelection from '../../hooks/useCardSelection';
 import useFetchTarotCards from '../../hooks/useFetchTarotCards';
+import useImageReady, { usePreloadImages } from '../../hooks/useImageReady';
 import { markdownToHtml, createMarkup } from '../../utils/markdownUtils';
 
-const CARD_BACK_IMAGE =
-  'https://tarot-card-images-all.s3.ap-southeast-2.amazonaws.com/TarotCardBackCard.png';
+// Served from the app itself instead of S3, so it is ready on a cold cache.
+export const CARD_BACK_IMAGE = `${import.meta.env.BASE_URL}defaultBackCard.png`;
+const FRONT_FALLBACK = `${import.meta.env.BASE_URL}defaultFrontCard.png`;
 
 /**
  * Splits a streamed markdown reading into a summary section followed by
@@ -168,7 +170,7 @@ const SelectedCardsDisplay = ({ cards }) => {
             >
               <Card
                 backImage={CARD_BACK_IMAGE}
-                frontImage={card.imageSource || '/defaultFrontCard.png'}
+                frontImage={card.imageSource || FRONT_FALLBACK}
                 isShowFront={true}
                 name={card.name}
               />
@@ -224,7 +226,9 @@ function RevealSpread({ cards, selected, reveal }) {
             >
               <Card
                 backImage={CARD_BACK_IMAGE}
-                frontImage={shown?.imageSource || '/defaultFrontCard.png'}
+                frontImage={
+                  shown?.imageSource || slot.imageSource || FRONT_FALLBACK
+                }
                 isShowFront={!!shown}
                 name={shown?.name || ''}
                 cardNumber={shown ? order + 1 : undefined}
@@ -392,6 +396,9 @@ const FortunePage = () => {
       : null,
   );
   const spread = restored?.cards ?? cards.slice(0, 3);
+  const cardBackReady = useImageReady(CARD_BACK_IMAGE);
+  // Warm the drawn cards' fronts while the visitor studies the backs.
+  usePreloadImages(spread.map((card) => card.imageSource));
   const [retrying, setRetrying] = useState(false);
   const hasQuestion = Boolean(userPrompt?.trim() || userChosenTheme?.id);
 
@@ -488,7 +495,7 @@ const FortunePage = () => {
         </div>
       </div>
     );
-  if (status === 'loading')
+  if (status === 'loading' || !cardBackReady)
     return (
       <div className="selection-container">
         <LoadingAnimation />
