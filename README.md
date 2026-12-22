@@ -1,6 +1,8 @@
 # ArcanaVerse
 
-[Live demo](https://arcanaverse-20-89-97-249.sslip.io/) · [Case study](https://karson421.github.io/portfolio/work/arcanaverse/) · [Portfolio](https://karson421.github.io/portfolio/)
+**Please [click here to try ArcanaVerse online](https://arcanaverse-20-89-97-249.sslip.io/).**
+
+To see what I built, [read the ArcanaVerse case study](https://karson421.github.io/portfolio/work/arcanaverse/). You can also [visit my portfolio website](https://karson421.github.io/portfolio/) or [view my CV online](https://karson421.github.io/portfolio/profile.html).
 
 Ask a question, draw cards and watch a personalised reading stream in using your question, profile and selected cards.
 
