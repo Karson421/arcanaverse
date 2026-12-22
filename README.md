@@ -8,7 +8,15 @@ Ask a question, draw cards and watch a personalised reading stream in using your
 
 **React · Vite · ASP.NET Core 10 · SQLite**
 
-[![ArcanaVerse interface](https://karson421.github.io/portfolio/assets/arcana.jpg)](https://arcanaverse-20-89-97-249.sslip.io/)
+| Ask a question | Read the result |
+| --- | --- |
+| ![Ask a question](docs/question.webp) | ![Read the result](docs/reading.webp) |
+
+## My contribution
+
+My original team work included early card components, selection state and gallery loading. In this showcase I fixed a failure that could leave a reader with half an answer.
+
+A network chunk can end halfway through a character or an event. The [React stream handler](frontend/src/hooks/useFortuneStream.js) keeps incomplete data until the next chunk. The [regression tests](frontend/src/__tests__/fortuneStream.test.jsx) deliver one byte at a time and check both the visible reading and the saved text. To review the other end of the stream, start with the [API controller](backend/Api/Controllers/V1/FortunesController.cs).
 
 ## Try it
 
@@ -25,30 +33,36 @@ The public demo creates a separate guest on each demo sign-in. The session lasts
 
 Run `dotnet test backend/backend.sln` from the repository root. [ReadingScopeTests](backend/Api.Tests/Services/ReadingScopeTests.cs) checks quota behaviour and language instructions without calling a live provider.
 
-## Explore the code
-
-- [Frontend — useFortuneStream.js](frontend/src/hooks/useFortuneStream.js)
-- [Backend — FortunesController.cs](backend/Api/Controllers/V1/FortunesController.cs)
-
-## Project source and attribution
-
-- Source project: `UOA-CS732-S1-2025/group-project-42`, a private team repository.
-- This is an independent showcase copy with a new Git history. The source repository is unchanged.
-- This was a team project. This repository does not claim that Karson built the whole application alone.
-- The project notes provisionally attribute the following work to Karson — early card components, shared state for card selection, and gallery loading. Some of this work was later changed by teammates.
-- No teammate names or contact details are reproduced here.
-
-## Technology
-
-React, Vite, ASP.NET Core and an in-memory development database.
-
 ## Run locally
 
-Install Node.js and the .NET 10 SDK, then open two terminals in this repository.
+Use Git, Node.js with npm and a POSIX shell (macOS, Linux or WSL). Run these commands in a new directory. Keep existing private environment files when updating an older checkout.
 
-1. In `backend/Api/`, run `dotnet run`. The development launch profile uses `http://localhost:5001`, because macOS commonly reserves port 5000.
-2. In `frontend/`, run `npm install` the first time, then `npm run dev`.
-3. Open `http://localhost:5173/home`. Vite proxies `/api` to `http://localhost:5001`. Stop any older copy on those ports before starting the new one.
+```sh
+git clone https://github.com/Karson421/arcanaverse.git
+cd arcanaverse
+```
+
+Install the .NET 10 SDK. No Firebase project, AI credentials or external database are required for guest sign-in, sample advice or the tests.
+
+**Terminal 1 · API** — from the repository root
+
+```sh
+dotnet test backend/backend.sln
+cd backend/Api
+dotnet run
+```
+
+**Terminal 2 · web app** — from the same repository root
+
+```sh
+cd frontend
+npm ci
+npm run vitest -- run
+npm run build
+npm run dev
+```
+
+Open [localhost:5173/home](http://localhost:5173/home). Vite proxies `/api` to `http://localhost:5001`. If login fails, check the API terminal and [Vite proxy](frontend/vite.config.js) first. Use Ctrl+C in both terminals to stop.
 
 For local development, sign in with `showcase@example.com` and `arcana-showcase-demo`. This shared account is for demonstration only. The development database is in memory and resets when the backend restarts. Firebase login and AI readings require separate external service configuration.
 
@@ -65,3 +79,7 @@ The showcase account is enabled in development. Production requires an explicit 
 ## OpenCode inference
 
 Set the server environment variable `OPENCODE_API_KEY` and restart the API. In Development the backend also accepts a private, single-line file at `~/.config/portfolio/arcanaverse.key`. Never put this key in source control or a browser bundle. The server sends requests to `https://opencode.ai/inference/openai/v1/chat/completions` with `model=deepseek-v4.1-flash`. Override the model ID with `OPENCODE_MODEL`. When Gemini is enabled and eligible, the server can try two Gemini models before falling back to OpenCode. OpenCode takes precedence over OpenAI for that fallback. Once text has been streamed to the client, the server does not switch providers mid-answer. Only submit content you are comfortable sending to the service.
+
+## Project history
+
+This showcase grew out of `UOA-CS732-S1-2025/group-project-42`, a private university team project. The public copy has separate Git history. The contribution summary reflects project notes and some original components were later revised by teammates.
